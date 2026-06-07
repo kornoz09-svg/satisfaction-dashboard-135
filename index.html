@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard ความพึงพอใจ — แผนกธุรการ โรง 135</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
+<style>
+  :root{--bg:#0d0d2b;--surface:rgba(20,20,52,0.92);--surface2:rgba(30,30,70,0.88);--text:#e2e8f0;--muted:#94a3b8;--border:rgba(99,102,241,0.28);--svc:#38bdf8;--caf:#fb923c;--gmp:#34d399;--n:#a78bfa;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:#0d0d2b;color:var(--text);font-family:'Segoe UI',sans-serif;font-size:15px;min-height:100vh;}
+  header{background:linear-gradient(135deg,rgba(30,58,95,0.95),rgba(30,41,59,0.95));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:18px 28px;display:flex;align-items:center;gap:18px;border-bottom:1px solid rgba(56,189,248,0.18);box-shadow:0 2px 24px rgba(0,0,0,0.35);}
+  .logo{width:56px;height:56px;border-radius:10px;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#fff;padding:4px;}
+  .header-text h1{font-size:20px;font-weight:700;color:#fff;}
+  .header-text p{font-size:14px;color:var(--muted);margin-top:3px;}
+  .toolbar{padding:14px 28px;background:rgba(30,41,59,0.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;align-items:center;gap:16px;}
+  .filter-group{display:flex;align-items:center;gap:8px;}
+  .filter-group label{font-size:14px;color:var(--muted);font-weight:500;}
+  select{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 12px;font-size:14px;cursor:pointer;}
+  .btn{background:linear-gradient(135deg,#38bdf8,#6366f1);color:#fff;border:none;border-radius:8px;padding:8px 20px;font-size:14px;cursor:pointer;font-weight:600;transition:opacity .2s;}
+  .btn:hover{opacity:.85;}
+  .main{padding:22px 28px;}
+  .kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:22px;}
+  .kpi-card{background:var(--surface);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:14px;padding:18px 20px;position:relative;overflow:hidden;}
+  .kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+  .kpi-svc::before{background:var(--svc);} .kpi-caf::before{background:var(--caf);}
+  .kpi-gmp::before{background:var(--gmp);} .kpi-n::before{background:var(--n);}
+  .kpi-label{font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em;font-weight:600;}
+  .kpi-value{font-size:30px;font-weight:800;}
+  .kpi-target{font-size:13px;color:var(--muted);margin-top:5px;}
+  .badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;margin-top:5px;}
+  .badge-pass{background:rgba(34,197,94,.18);color:#22c55e;}
+  .badge-fail{background:rgba(239,68,68,.18);color:#ef4444;}
+  .badge-na{background:rgba(148,163,184,.18);color:var(--muted);}
+  .tabs{display:flex;gap:5px;margin-bottom:20px;flex-wrap:wrap;}
+  .tab{padding:9px 20px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;background:var(--surface);border:1px solid var(--border);color:var(--muted);transition:all .2s;}
+  .tab.active{background:linear-gradient(135deg,#38bdf8,#6366f1);color:#fff;border-color:transparent;}
+  .tab:hover:not(.active){border-color:var(--svc);color:var(--text);}
+  .panel{display:none;} .panel.active{display:block;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  .grid1{display:grid;grid-template-columns:1fr;gap:18px;}
+  @media(max-width:960px){.grid2{grid-template-columns:1fr;}}
+  .card{background:var(--surface);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:14px;padding:20px;}
+  .card-title{font-size:14px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .card-title .sub{font-size:12px;color:var(--muted);font-weight:normal;text-transform:none;letter-spacing:0;}
+  .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+  table{width:100%;border-collapse:collapse;}
+  th{background:var(--surface2);color:var(--muted);text-align:left;padding:10px 12px;font-weight:600;border-bottom:1px solid var(--border);font-size:13px;}
+  td{padding:9px 12px;border-bottom:1px solid rgba(51,65,85,.5);font-size:13px;}
+  tr:hover td{background:rgba(56,189,248,.05);}
+  .bar-cell{display:flex;align-items:center;gap:10px;}
+  .mini-bar{height:10px;border-radius:5px;background:linear-gradient(90deg,#38bdf8,#a78bfa);}
+  .vendor-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;}
+  @media(max-width:700px){.vendor-row{grid-template-columns:1fr;}}
+  .vendor-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;}
+  .vendor-old{border-top:3px solid #f87171;} .vendor-new{border-top:3px solid #34d399;}
+  .vendor-title{font-size:15px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px;}
+  .metric-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(51,65,85,.4);font-size:14px;}
+  .metric-row:last-child{border-bottom:none;}
+  .metric-val{font-weight:700;font-size:16px;}
+  .diff-badge{font-size:12px;padding:2px 8px;border-radius:6px;font-weight:600;}
+  .diff-up{background:rgba(34,197,94,.18);color:#22c55e;} .diff-dn{background:rgba(239,68,68,.18);color:#ef4444;}
+  .vs-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 6px;font-weight:600;}
+  .info-box{background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.25);border-radius:10px;padding:12px 16px;font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.7;}
+  .thr-table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:16px;}
+  .thr-table td,.thr-table th{padding:8px 16px;border:1px solid var(--border);text-align:center;}
+  .thr-table th{background:var(--surface2);color:var(--muted);font-weight:600;}
+  /* Year comparison table */
+  .yr-compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px;}
+  @media(max-width:700px){.yr-compare{grid-template-columns:1fr;}}
+  .yr-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px;}
+  .yr-title{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:12px;text-transform:uppercase;letter-spacing:.05em;}
+  .yr-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(51,65,85,.4);font-size:14px;}
+  .yr-row:last-child{border-bottom:none;}
+  .yr-score{font-weight:700;font-size:15px;}
+  .sug-raw-item{padding:10px 14px;border-left:3px solid var(--border);margin-bottom:8px;background:var(--surface2);border-radius:0 8px 8px 0;font-size:13px;line-height:1.6;}
+  .sug-raw-item.positive{border-left-color:#22c55e;} .sug-raw-item.negative{border-left-color:#fb923c;}
+  .tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;margin-left:5px;font-weight:600;vertical-align:middle;}
+  .tag-caf{background:rgba(251,146,60,.2);color:#fb923c;}
+  .tag-gmp{background:rgba(52,211,153,.2);color:#34d399;}
+  .tag-svc{background:rgba(56,189,248,.2);color:#38bdf8;}
+  .no-data{text-align:center;color:var(--muted);padding:40px;font-size:15px;}
+</style>
+</head>
+<body>
+<!-- ═══ BACKGROUND SVG ═══ -->
+<div style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;overflow:hidden">
+<svg viewBox="0 0 1440 900" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%">
+  <defs>
+    <linearGradient id="bgG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#12004a"/>
+      <stop offset="30%" stop-color="#0a1a6e"/>
+      <stop offset="60%" stop-color="#003d6b"/>
+      <stop offset="100%" stop-color="#2a0060"/>
+    </linearGradient>
+    <radialGradient id="rg1" cx="18%" cy="35%" r="45%"><stop offset="0%" stop-color="#7c3aed" stop-opacity="0.5"/><stop offset="100%" stop-color="transparent"/></radialGradient>
+    <radialGradient id="rg2" cx="82%" cy="18%" r="40%"><stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.45"/><stop offset="100%" stop-color="transparent"/></radialGradient>
+    <radialGradient id="rg3" cx="55%" cy="88%" r="38%"><stop offset="0%" stop-color="#10b981" stop-opacity="0.35"/><stop offset="100%" stop-color="transparent"/></radialGradient>
+    <radialGradient id="rg4" cx="65%" cy="45%" r="30%"><stop offset="0%" stop-color="#f59e0b" stop-opacity="0.18"/><stop offset="100%" stop-color="transparent"/></radialGradient>
+    <filter id="blur4"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="blur8"><feGaussianBlur stdDeviation="8"/></filter>
+  </defs>
+  <!-- Base gradient -->
+  <rect width="1440" height="900" fill="url(#bgG)"/>
+  <rect width="1440" height="900" fill="url(#rg1)"/>
+  <rect width="1440" height="900" fill="url(#rg2)"/>
+  <rect width="1440" height="900" fill="url(#rg3)"/>
+  <rect width="1440" height="900" fill="url(#rg4)"/>
+
+  <!-- ── Decorative rings ── -->
+  <circle cx="160" cy="280" r="130" fill="none" stroke="#7c3aed" stroke-width="1.5" opacity="0.22"/>
+  <circle cx="160" cy="280" r="90" fill="none" stroke="#a78bfa" stroke-width="0.8" opacity="0.18"/>
+  <circle cx="1300" cy="150" r="160" fill="none" stroke="#0ea5e9" stroke-width="1.5" opacity="0.20"/>
+  <circle cx="1300" cy="150" r="100" fill="none" stroke="#38bdf8" stroke-width="0.8" opacity="0.15"/>
+  <circle cx="750" cy="820" r="200" fill="none" stroke="#10b981" stroke-width="1.5" opacity="0.18"/>
+  <circle cx="750" cy="820" r="130" fill="none" stroke="#34d399" stroke-width="0.8" opacity="0.14"/>
+  <circle cx="1050" cy="600" r="80" fill="none" stroke="#f59e0b" stroke-width="1.2" opacity="0.20"/>
+
+  <!-- ── Star rating clusters ── -->
+  <!-- Large star group: top-center -->
+  <g opacity="0.28" fill="#fbbf24">
+    <!-- Star polygon helper: 5-point star at (cx,cy) size s -->
+    <!-- Star 1 -->
+    <polygon points="350,60 357,82 380,82 362,96 369,118 350,104 331,118 338,96 320,82 343,82" transform="scale(0.55) translate(285,35)"/>
+    <polygon points="350,60 357,82 380,82 362,96 369,118 350,104 331,118 338,96 320,82 343,82" transform="scale(0.55) translate(340,35)"/>
+    <polygon points="350,60 357,82 380,82 362,96 369,118 350,104 331,118 338,96 320,82 343,82" transform="scale(0.55) translate(395,35)"/>
+    <polygon points="350,60 357,82 380,82 362,96 369,118 350,104 331,118 338,96 320,82 343,82" transform="scale(0.55) translate(450,35)"/>
+    <polygon points="350,60 357,82 380,82 362,96 369,118 350,104 331,118 338,96 320,82 343,82" transform="scale(0.55) translate(505,35)"/>
+  </g>
+  <!-- Star group right side -->
+  <g opacity="0.22" fill="#f59e0b">
+    <polygon points="350,60 357,82 380,82 362,96 369,118 350,104 331,118 338,96 320,82 343,82" transform="scale(0.4) translate(2750,800)"/>
+    <polygon points="350,60 357,82 380,82 362,96 369,118 350,104 331,118 338,96 320,82 343,82" transform="scale(0.4) translate(2810,800)"/>
+    <polygon points="350,60 357,82 380,82 362,96 369,118 350,104 331,118 338,96 320,82 343,82" transform="scale(0.4) translate(2870,800)"/>
+    <polygon points="350,60 357,82 380,82 362,96 369,118 350,104 331,118 338,96 320,82 343,82" transform="scale(0.4) translate(2930,800)"/>
+    <polygon points="350,60 357,82 380,82 362,96 369,118 350,104 331,118 338,96 320,82 343,82" transform="scale(0.4) translate(2990,800)"/>
+  </g>
+  <!-- Scattered small stars -->
+  <g opacity="0.16" fill="#fcd34d">
+    <polygon points="350,60 357,82 380,82 362,96 369,118 350,104 331,118 338,96 320,82 343,82" transform="scale(0.3) translate(100,1500)"/>
+    <polygon points="350,60 357,82 380,82 362,96 369,118 350,104 331,118 338,96 320,82 343,82" transform="scale(0.28) translate(3500,400)"/>
+    <polygon points="350,60 357,82 380,82 362,96 369,118 350,104 331,118 338,96 320,82 343,82" transform="scale(0.25) translate(1800,2400)"/>
+    <polygon points="350,60 357,82 380,82 362,96 369,118 350,104 331,118 338,96 320,82 343,82" transform="scale(0.32) translate(4200,1200)"/>
+  </g>
+
+  <!-- ── Smiley face icons (satisfaction theme) ── -->
+  <!-- Smiley 1 — bottom left, large -->
+  <g transform="translate(80,680)" opacity="0.16">
+    <circle cx="60" cy="60" r="55" fill="none" stroke="#fbbf24" stroke-width="3"/>
+    <circle cx="42" cy="45" r="6" fill="#fbbf24"/>
+    <circle cx="78" cy="45" r="6" fill="#fbbf24"/>
+    <path d="M35,72 Q60,95 85,72" fill="none" stroke="#fbbf24" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+  <!-- Smiley 2 — top right, medium -->
+  <g transform="translate(1330,60)" opacity="0.14">
+    <circle cx="45" cy="45" r="40" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+    <circle cx="32" cy="35" r="5" fill="#38bdf8"/>
+    <circle cx="58" cy="35" r="5" fill="#38bdf8"/>
+    <path d="M26,55 Q45,72 64,55" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <!-- Smiley 3 — center right, small -->
+  <g transform="translate(1200,450)" opacity="0.13">
+    <circle cx="35" cy="35" r="30" fill="none" stroke="#a78bfa" stroke-width="2"/>
+    <circle cx="25" cy="27" r="4" fill="#a78bfa"/>
+    <circle cx="45" cy="27" r="4" fill="#a78bfa"/>
+    <path d="M20,43 Q35,57 50,43" fill="none" stroke="#a78bfa" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- ── Thumbs-up icon (right side) ── -->
+  <g transform="translate(1360,420)" opacity="0.14" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10,40 L10,75 Q10,80 15,80 L50,80 Q58,80 60,72 L65,50 Q67,42 60,38 L40,38 L44,20 Q46,10 38,8 Q30,6 28,16 L22,38 Z"/>
+    <rect x="2" y="40" width="10" height="38" rx="3"/>
+  </g>
+
+  <!-- ── Clipboard/survey form icon (left mid) ── -->
+  <g transform="translate(30,380)" opacity="0.13" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round">
+    <rect x="5" y="15" width="60" height="75" rx="5"/>
+    <rect x="20" y="8" width="30" height="14" rx="4"/>
+    <line x1="16" y1="35" x2="54" y2="35"/><line x1="16" y1="48" x2="54" y2="48"/>
+    <line x1="16" y1="61" x2="54" y2="61"/>
+    <line x1="16" y1="74" x2="40" y2="74"/>
+    <!-- checkmark -->
+    <polyline points="16,61 20,66 30,56" stroke="#34d399" stroke-width="2.5" fill="none"/>
+  </g>
+
+  <!-- ── Checkmark circles (scattered) ── -->
+  <g opacity="0.18">
+    <circle cx="900" cy="80" r="28" fill="none" stroke="#34d399" stroke-width="2"/>
+    <polyline points="888,80 897,90 916,68" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g opacity="0.14">
+    <circle cx="250" cy="800" r="22" fill="none" stroke="#38bdf8" stroke-width="1.8"/>
+    <polyline points="240,800 248,809 264,788" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g opacity="0.12">
+    <circle cx="1100" cy="820" r="20" fill="none" stroke="#fbbf24" stroke-width="1.8"/>
+    <polyline points="1090,820 1098,829 1114,808" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- ── People silhouettes (bottom right) ── -->
+  <g transform="translate(1200,720)" opacity="0.12" fill="#7c3aed">
+    <!-- Person 1 -->
+    <circle cx="20" cy="12" r="10"/><rect x="12" y="24" width="16" height="28" rx="4"/><rect x="8" y="52" width="8" height="22" rx="3"/><rect x="22" y="52" width="8" height="22" rx="3"/>
+    <!-- Person 2 -->
+    <circle cx="55" cy="12" r="10"/><rect x="47" y="24" width="16" height="28" rx="4"/><rect x="43" y="52" width="8" height="22" rx="3"/><rect x="57" y="52" width="8" height="22" rx="3"/>
+    <!-- Person 3 -->
+    <circle cx="90" cy="12" r="10"/><rect x="82" y="24" width="16" height="28" rx="4"/><rect x="78" y="52" width="8" height="22" rx="3"/><rect x="92" y="52" width="8" height="22" rx="3"/>
+  </g>
+
+  <!-- ── Rating bar graphic ── -->
+  <g transform="translate(500,820)" opacity="0.15">
+    <text font-size="13" fill="#fbbf24" font-family="Segoe UI,sans-serif">★★★★★ ความพึงพอใจ</text>
+  </g>
+  <g transform="translate(60,170)" opacity="0.13">
+    <text font-size="12" fill="#a78bfa" font-family="Segoe UI,sans-serif">★★★★☆ Satisfaction Survey</text>
+  </g>
+
+  <!-- ── Floating dots (light particles) ── -->
+  <g opacity="0.25">
+    <circle cx="480" cy="120" r="3" fill="#a78bfa"/><circle cx="600" cy="200" r="2" fill="#38bdf8"/>
+    <circle cx="720" cy="80" r="2.5" fill="#fbbf24"/><circle cx="300" cy="600" r="3" fill="#34d399"/>
+    <circle cx="1100" cy="300" r="2" fill="#f472b6"/><circle cx="950" cy="700" r="3" fill="#38bdf8"/>
+    <circle cx="200" cy="150" r="2" fill="#fbbf24"/><circle cx="1350" cy="700" r="2.5" fill="#34d399"/>
+    <circle cx="820" cy="500" r="2" fill="#a78bfa"/><circle cx="650" cy="650" r="3" fill="#f59e0b"/>
+  </g>
+</svg>
+</div>
+<!-- ═══════════════════════ -->
+<header>
+  <div class="logo"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAFTAWgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD5kooor9oPw8KKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAoopH+6aLSk7RVx6JXkxaKizj+Et7KMmtm18Ga/fRCWHRr2dG+6yx8Vg60Iu0mkzWNCtJXUWZdFXdS8O6vo6E3+mXVundpUwo+tZy/eHzY/2a1hJVf4bT+ZnUjKlpJO5JRRRTTT0RLTW4UUUVXLLewuaO19QooopDCiiigAooooAKKKKACiiigAooopaibCiiih3S8xcyCiiimtigooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAoopG6Hr+FCu3ZFaJXbBnCDJ6V9Ffs9fsW+I/jIkWr6vI+geGy2Vkb/WTjH8P6fhmtv9ij9mGP4q6yfF/iGJh4dspB9mibpPKP8ADr+FfpRFDHaQpbW8KwWseAkS/wAI6V8LnWe+w/c4Z+93/Q+3ybJPbfvsQvd7fqeY/Dv9mT4d/DK2hj0vQre4uI15ubldxZscnFejxaTp6Kqrp1pGp4G2DArlfif8XvC/wc0M6l4lvkt1YlYoF+/IfQV8oa7/AMFMrZdRP9i+F5JLJRt/0r9CK+OoYTM8xbqK78z6+picDgf3baR9p3fh7R76J0uNJs5UI2ndDkflXhHxX/Yi+HvxGtXm0+z/AOEd1c5P2m3G0O3uPT19q4/4Y/8ABRDwp4m1JLDxNpr6JPIwVLo/6rJ6Zr6xsr231Oyt72yuRcWsyh4506MOtZzWY5XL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KKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP/9k=" style="width:100%;height:100%;object-fit:contain;border-radius:6px;" alt="Logo"></div>
+  <div class="header-text">
+    <h1>Dashboard ความพึงพอใจ — แผนกธุรการ โรง 135</h1>
+    <p>ด้านการบริการ &nbsp;·&nbsp; โรงอาหาร &nbsp;·&nbsp; GMP สุขลักษณะ</p>
+  </div>
+</header>
+<div class="toolbar">
+  <div class="filter-group"><label>เดือนเริ่มต้น</label><select id="fromMonth"></select></div>
+  <div class="filter-group"><label>เดือนสิ้นสุด</label><select id="toMonth"></select></div>
+  <button class="btn" onclick="applyFilter()">🔍 แสดงผล</button>
+  <span id="filterInfo" style="font-size:13px;color:var(--muted)"></span>
+</div>
+<div class="main">
+  <div class="kpi-row">
+    <div class="kpi-card kpi-svc"><div class="kpi-label">🏢 บริการธุรการ (เฉลี่ย)</div><div class="kpi-value" id="kpi-svc" style="color:var(--svc)">—</div><div class="kpi-target" id="tgt-svc">—</div><div id="badge-svc" class="badge">—</div></div>
+    <div class="kpi-card kpi-caf"><div class="kpi-label">🍽️ โรงอาหาร (เฉลี่ย)</div><div class="kpi-value" id="kpi-caf" style="color:var(--caf)">—</div><div class="kpi-target">เป้าหมาย: 75% (ทุกปี)</div><div id="badge-caf" class="badge">—</div></div>
+    <div class="kpi-card kpi-gmp"><div class="kpi-label">🌿 GMP สุขลักษณะ (เฉลี่ย)</div><div class="kpi-value" id="kpi-gmp" style="color:var(--gmp)">—</div><div class="kpi-target" id="tgt-gmp">—</div><div id="badge-gmp" class="badge">—</div></div>
+    <div class="kpi-card kpi-n"><div class="kpi-label">👥 ผู้ตอบแบบสอบถาม</div><div class="kpi-value" id="kpi-n" style="color:var(--n)">—</div><div class="kpi-target" id="kpi-period">—</div></div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('overview')">📈 ภาพรวม</div>
+    <div class="tab" onclick="switchTab('service')">🏢 บริการธุรการ</div>
+    <div class="tab" onclick="switchTab('cafeteria')">🍽️ โรงอาหาร</div>
+    <div class="tab" onclick="switchTab('gmp')">🌿 GMP</div>
+    <div class="tab" onclick="switchTab('suggestions')">💬 ข้อเสนอแนะ</div>
+    <div class="tab" onclick="switchTab('vendor')">🔄 เปรียบเทียบร้านค้า</div>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div class="panel active" id="panel-overview">
+    <!-- Year comparison cards -->
+    <div class="yr-compare" id="yearCompareSection">
+      <div class="yr-card">
+        <div class="yr-title">📅 ปี 2568 (มี.ค.–ธ.ค.) — เฉลี่ยรายปี</div>
+        <div style="display:flex;justify-content:space-around;align-items:flex-end;flex-wrap:wrap;gap:12px;padding:8px 0">
+          <div style="text-align:center">
+            <canvas id="gauge2025svc" width="160" height="90"></canvas>
+            <div style="color:#38bdf8;font-size:13px;margin-top:4px">🏢 บริการ</div>
+            <div id="gauge2025svc-label" style="color:#94a3b8;font-size:12px"></div>
+          </div>
+          <div style="text-align:center">
+            <canvas id="gauge2025caf" width="160" height="90"></canvas>
+            <div style="color:#fb923c;font-size:13px;margin-top:4px">🍽️ โรงอาหาร</div>
+            <div id="gauge2025caf-label" style="color:#94a3b8;font-size:12px"></div>
+          </div>
+          <div style="text-align:center">
+            <canvas id="gauge2025gmp" width="160" height="90"></canvas>
+            <div style="color:#34d399;font-size:13px;margin-top:4px">🌿 GMP</div>
+            <div id="gauge2025gmp-label" style="color:#94a3b8;font-size:12px"></div>
+          </div>
+        </div>
+        <div id="yr2025rows"></div>
+      </div>
+      <div class="yr-card">
+        <div class="yr-title">📅 ปี 2569 (ม.ค.–เม.ย.) — เฉลี่ยรายปี</div>
+        <div style="display:flex;justify-content:space-around;align-items:flex-end;flex-wrap:wrap;gap:12px;padding:8px 0">
+          <div style="text-align:center">
+            <canvas id="gauge2026svc" width="160" height="90"></canvas>
+            <div style="color:#38bdf8;font-size:13px;margin-top:4px">🏢 บริการ</div>
+            <div id="gauge2026svc-label" style="color:#94a3b8;font-size:12px"></div>
+          </div>
+          <div style="text-align:center">
+            <canvas id="gauge2026caf" width="160" height="90"></canvas>
+            <div style="color:#fb923c;font-size:13px;margin-top:4px">🍽️ โรงอาหาร</div>
+            <div id="gauge2026caf-label" style="color:#94a3b8;font-size:12px"></div>
+          </div>
+          <div style="text-align:center">
+            <canvas id="gauge2026gmp" width="160" height="90"></canvas>
+            <div style="color:#34d399;font-size:13px;margin-top:4px">🌿 GMP</div>
+            <div id="gauge2026gmp-label" style="color:#94a3b8;font-size:12px"></div>
+          </div>
+        </div>
+        <div id="yr2026rows"></div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title"><span class="dot" style="background:linear-gradient(135deg,var(--svc),var(--gmp))"></span>คะแนนรายเดือน (ภาพรวม 3 ด้าน)<span class="sub">— แท่ง=คะแนน เส้นประ=เป้าหมาย</span></div>
+        <canvas id="chartOverall" style="max-height:380px"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="dot" style="background:var(--n)"></span>จำนวนผู้ประเมินรายเดือน<span class="sub">(คลิกแท่งเพื่อดูรายแผนก | 1 เดือน = กราฟวงกลม)</span></div>
+        <canvas id="chartRespondents" style="max-height:380px"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- SERVICE -->
+  <div class="panel" id="panel-service">
+    <div class="info-box">📌 เป้าหมาย: ปี 2568 = <b style="color:#38bdf8">85%</b> &nbsp;|&nbsp; ปี 2569 = <b style="color:#38bdf8">80%</b></div>
+    <div class="grid1"><div class="card"><div class="card-title"><span class="dot" style="background:var(--svc)"></span>คะแนนรายหัวข้อ — ด้านการบริการ</div><canvas id="chartSvc" style="max-height:460px"></canvas></div></div>
+  </div>
+
+  <!-- CAFETERIA -->
+  <div class="panel" id="panel-cafeteria">
+    <div class="info-box">📌 เป้าหมาย: <b style="color:#fb923c">75%</b> (ทั้งปี 2568 และ 2569)</div>
+    <div class="grid1"><div class="card"><div class="card-title"><span class="dot" style="background:var(--caf)"></span>คะแนนรายหัวข้อ — ด้านโรงอาหาร</div><canvas id="chartCaf" style="max-height:460px"></canvas></div></div>
+  </div>
+
+  <!-- GMP -->
+  <div class="panel" id="panel-gmp">
+    <div class="info-box">📌 เป้าหมาย: ปี 2568 = <b style="color:#34d399">85%</b> &nbsp;|&nbsp; ปี 2569 = <b style="color:#34d399">80%</b></div>
+    <div class="grid1"><div class="card"><div class="card-title"><span class="dot" style="background:var(--gmp)"></span>คะแนนรายหัวข้อ — ด้านสุขลักษณะ GMP</div><canvas id="chartGmp" style="max-height:460px"></canvas></div></div>
+  </div>
+
+  <!-- SUGGESTIONS -->
+  <div class="panel" id="panel-suggestions">
+    <div class="grid1">
+      <div class="card"><div class="card-title">🍽️ ข้อเสนอแนะด้านโรงอาหาร</div><canvas id="chartSugCaf" style="max-height:400px"></canvas><div id="tableSugCaf"></div></div>
+      <div class="card"><div class="card-title">🌿 ข้อเสนอแนะด้าน GMP</div><canvas id="chartSugGmp" style="max-height:340px"></canvas><div id="tableSugGmp"></div></div>
+      <div class="card"><div class="card-title">🏢 ข้อเสนอแนะด้านบริการธุรการ</div><canvas id="chartSugSvc" style="max-height:340px"></canvas><div id="tableSugSvc"></div></div>
+      <div class="card">
+        <div class="card-title">🆕 ข้อเสนอแนะปี 2569 (มี.ค.) — จากข้อความผู้ประเมิน</div>
+        <div class="info-box">⚠️ ไฟล์ ม.ค./ก.พ./เม.ย. 2569 ยังเปิดไม่ได้ — แนะนำ Download ใหม่จาก Google Sheets โดยตรง</div>
+        <div id="sug2026list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VENDOR -->
+  <div class="panel" id="panel-vendor">
+    <div class="info-box">📌 ร้านค้ารายเก่า = มี.ค.–ต.ค. 2568 &nbsp;|&nbsp; ร้านค้ารายปัจจุบัน = ธ.ค. 2568 เป็นต้นไป</div>
+    <div class="vendor-row"><div class="vendor-card vendor-old" id="vendorOldCard"></div><div class="vendor-card vendor-new" id="vendorNewCard"></div></div>
+    <div class="card"><div class="card-title">📊 เปรียบเทียบคะแนนโรงอาหารรายหัวข้อ</div><canvas id="chartVendorCompare" style="max-height:420px"></canvas></div>
+    <div class="card" style="margin-top:18px;"><div class="card-title">📋 ข้อร้องเรียน/ข้อเสนอแนะโรงอาหาร: ร้านค้ารายเก่า vs ปัจจุบัน</div><canvas id="chartVendorComplaints" style="min-height:520px;max-height:620px"></canvas></div>
+  </div>
+</div>
+
+<script>
+const STATS={"2025-03": {"n": 334, "svc": {"การช่วยเหลือทุกหน่วยงาน": 75.4, "การบริการของ รปภ.": 85.0, "การแต่งกายของ รปภ.": 86.3, "ห้องประชุม": 78.9, "ป้ายชี้บ่ง": 77.7, "การจัดส่งเอกสาร": 79.3}, "caf": {"ความสะอาดพื้นที่โรงอาหาร": 71.4, "สิ่งอำนวยความสะดวก": 71.8, "ที่นั่งและพื้นที่": 74.1, "อุปกรณ์รับประทาน": 73.3, "รสชาติอาหาร": 52.9, "ความสดและสะอาดของอาหาร": 56.8, "ปริมาณอาหาร": 58.0, "ความหลากหลายของเมนู": 57.1, "การบริการของพนักงาน": 63.7, "การแต่งกายพนักงาน": 65.6}, "gmp": {"การจัดการขยะ": 73.6, "การจัดการภูมิทัศน์": 74.1, "ระบบน้ำดื่ม": 70.0, "ห้องน้ำ": 69.2, "พื้นที่โรงอาหาร (GMP)": 72.2, "เสื้อกาวน์": 72.9, "อ่างล้างมือ": 73.7}, "depts": {}, "svc_overall": 80.4, "caf_overall": 64.5, "gmp_overall": 72.2}, "2025-04": {"n": 364, "svc": {"การช่วยเหลือทุกหน่วยงาน": 74.6, "การบริการของ รปภ.": 84.1, "การแต่งกายของ รปภ.": 85.8, "ห้องประชุม": 77.6, "ป้ายชี้บ่ง": 76.5, "การจัดส่งเอกสาร": 77.4}, "caf": {"รสชาติอาหาร": 50.5, "ความสดและสะอาดของอาหาร": 52.6, "ปริมาณอาหาร": 55.9, "ความหลากหลายของเมนู": 52.9}, "gmp": {"การจัดการขยะ": 72.7, "การจัดการภูมิทัศน์": 73.6, "ระบบน้ำดื่ม": 71.8, "ห้องน้ำ": 69.5, "พื้นที่โรงอาหาร (GMP)": 71.8, "เสื้อกาวน์": 71.8, "อ่างล้างมือ": 73.4}, "depts": {"ผลิตบรรจุ": 48, "ผลิตผสม": 38, "ควบคุมคุณภาพ": 41, "ขายและการตลาด": 70, "คลังสินค้า": 30, "ศูนย์กระจายสินค้า": 14, "ซ่อมบำรุงยูทิลิตี้": 4, "ธุรการ": 18, "บัญชี": 14, "ซ่อมบำรุงเครื่องจักร": 9, "ทรัพยากรบุคคล": 9, "สนับสนุนเทคนิคและรับจ้างผลิต": 6, "ห้องปฏิบัติการ": 10, "ความปลอดภัยฯ": 9, "วางแผนผลิต": 6, "ซ่อมบำรุงโรงงานและส่วนกลาง": 9, "ผลิตส่วนกลาง": 6, "OEM": 2, "ไอที": 1, "จัดซื้อ": 1, "QMS": 3, "ERP": 3, "Project": 1}, "svc_overall": 79.3, "caf_overall": 53.0, "gmp_overall": 72.1}, "2025-05": {"n": 253, "svc": {"การช่วยเหลือทุกหน่วยงาน": 71.6, "การบริการของ รปภ.": 80.4, "การแต่งกายของ รปภ.": 82.1, "ห้องประชุม": 75.6, "ป้ายชี้บ่ง": 74.4, "การจัดส่งเอกสาร": 74.4}, "caf": {"ความสะอาดพื้นที่โรงอาหาร": 68.1, "สิ่งอำนวยความสะดวก": 65.8, "ที่นั่งและพื้นที่": 68.2, "อุปกรณ์รับประทาน": 66.8, "รสชาติอาหาร": 47.7, "ความสดและสะอาดของอาหาร": 49.7, "ปริมาณอาหาร": 52.0, "ความหลากหลายของเมนู": 50.4, "การบริการของพนักงาน": 56.8, "การแต่งกายพนักงาน": 59.1}, "gmp": {"การจัดการขยะ": 68.1, "การจัดการภูมิทัศน์": 69.4, "ระบบน้ำดื่ม": 65.9, "ห้องน้ำ": 64.6, "พื้นที่โรงอาหาร (GMP)": 65.7, "เสื้อกาวน์": 67.1, "อ่างล้างมือ": 68.6}, "depts": {"ผลิตบรรจุ": 42, "ผลิตผสม": 40, "ควบคุมคุณภาพ": 31, "ขายและการตลาด": 9, "คลังสินค้า": 23, "ศูนย์กระจายสินค้า": 13, "ซ่อมบำรุงยูทิลิตี้": 6, "ธุรการ": 14, "บัญชี": 11, "ซ่อมบำรุงเครื่องจักร": 5, "วิจัยและพัฒนาผลิตภัณฑ์": 11, "ทรัพยากรบุคคล": 7, "ห้องปฏิบัติการ": 3, "สนับสนุนเทคนิคและรับจ้างผลิต": 2, "ความปลอดภัยฯ": 6, "วางแผนผลิต": 2, "ซ่อมบำรุงโรงงานและส่วนกลาง": 7, "ผลิตส่วนกลาง": 5, "ไอที": 2, "พัฒนาธุรกิจ": 3, "OEM": 4, "จัดซื้อ": 1, "QMS": 3, "ERP": 2, "Project": 1}, "svc_overall": 76.4, "caf_overall": 58.5, "gmp_overall": 67.1}, "2025-06": {"n": 250, "svc": {"การช่วยเหลือทุกหน่วยงาน": 76.9, "การบริการของ รปภ.": 85.0, "การแต่งกายของ รปภ.": 85.5, "ห้องประชุม": 78.2, "ป้ายชี้บ่ง": 77.6, "การจัดส่งเอกสาร": 79.4}, "caf": {"ความสะอาดพื้นที่โรงอาหาร": 74.6, "สิ่งอำนวยความสะดวก": 74.5, "ที่นั่งและพื้นที่": 74.2, "อุปกรณ์รับประทาน": 72.5, "รสชาติอาหาร": 69.5, "ความสดและสะอาดของอาหาร": 71.6, "ปริมาณอาหาร": 70.4, "ความหลากหลายของเมนู": 69.1, "การบริการของพนักงาน": 76.4, "การแต่งกายพนักงาน": 76.6}, "gmp": {"การจัดการขยะ": 74.6, "การจัดการภูมิทัศน์": 74.6, "ระบบน้ำดื่ม": 73.4, "ห้องน้ำ": 71.1, "พื้นที่โรงอาหาร (GMP)": 74.2, "เสื้อกาวน์": 73.4, "อ่างล้างมือ": 75.5}, "depts": {"ผลิตบรรจุ": 29, "ผลิตผสม": 41, "ควบคุมคุณภาพ": 38, "ขายและการตลาด": 39, "คลังสินค้า": 8, "ศูนย์กระจายสินค้า": 14, "ซ่อมบำรุงยูทิลิตี้": 9, "ธุรการ": 14, "บัญชี": 5, "ซ่อมบำรุงเครื่องจักร": 7, "วิจัยและพัฒนาผลิตภัณฑ์": 7, "ทรัพยากรบุคคล": 4, "สนับสนุนเทคนิคและรับจ้างผลิต": 1, "ความปลอดภัยฯ": 8, "วางแผนผลิต": 8, "ซ่อมบำรุงโรงงานและส่วนกลาง": 5, "ผลิตส่วนกลาง": 4, "OEM": 3, "จัดซื้อ": 3, "QMS": 2, "ERP": 1}, "svc_overall": 80.4, "caf_overall": 72.9, "gmp_overall": 73.8}, "2025-07": {"n": 278, "svc": {"การช่วยเหลือทุกหน่วยงาน": 74.5, "การบริการของ รปภ.": 82.6, "การแต่งกายของ รปภ.": 83.5, "ห้องประชุม": 78.2, "ป้ายชี้บ่ง": 77.1, "การจัดส่งเอกสาร": 77.3}, "caf": {"ความสะอาดพื้นที่โรงอาหาร": 73.0, "สิ่งอำนวยความสะดวก": 74.9, "ที่นั่งและพื้นที่": 74.7, "อุปกรณ์รับประทาน": 72.9, "รสชาติอาหาร": 62.7, "ความสดและสะอาดของอาหาร": 65.3, "ปริมาณอาหาร": 63.8, "ความหลากหลายของเมนู": 62.2, "การบริการของพนักงาน": 71.7, "การแต่งกายพนักงาน": 71.2}, "gmp": {"การจัดการขยะ": 74.4, "การจัดการภูมิทัศน์": 74.5, "ระบบน้ำดื่ม": 74.0, "ห้องน้ำ": 72.9, "พื้นที่โรงอาหาร (GMP)": 74.0, "เสื้อกาวน์": 72.9, "อ่างล้างมือ": 74.3}, "depts": {"ผลิตบรรจุ": 38, "ผลิตผสม": 40, "ควบคุมคุณภาพ": 29, "ขายและการตลาด": 29, "คลังสินค้า": 17, "ศูนย์กระจายสินค้า": 1, "ซ่อมบำรุงยูทิลิตี้": 14, "ธุรการ": 17, "บัญชี": 11, "ซ่อมบำรุงเครื่องจักร": 15, "วิจัยและพัฒนาผลิตภัณฑ์": 11, "ทรัพยากรบุคคล": 10, "สนับสนุนเทคนิคและรับจ้างผลิต": 5, "ห้องปฏิบัติการ": 5, "ความปลอดภัยฯ": 5, "วางแผนผลิต": 6, "ซ่อมบำรุงโรงงานและส่วนกลาง": 8, "ผลิตส่วนกลาง": 4, "OEM": 1, "ไอที": 4, "พัฒนาธุรกิจ": 1, "จัดซื้อ": 2, "QMS": 2, "ERP": 2, "Project": 1}, "svc_overall": 78.9, "caf_overall": 69.2, "gmp_overall": 73.9}, "2025-08": {"n": 285, "svc": {"การช่วยเหลือทุกหน่วยงาน": 74.2, "การบริการของ รปภ.": 81.7, "การแต่งกายของ รปภ.": 83.2, "ห้องประชุม": 78.0, "ป้ายชี้บ่ง": 76.5, "การจัดส่งเอกสาร": 77.2}, "caf": {"ความสะอาดพื้นที่โรงอาหาร": 74.7, "สิ่งอำนวยความสะดวก": 76.1, "ที่นั่งและพื้นที่": 74.6, "อุปกรณ์รับประทาน": 74.6, "รสชาติอาหาร": 62.9, "ความสดและสะอาดของอาหาร": 65.7, "ปริมาณอาหาร": 64.7, "ความหลากหลายของเมนู": 61.3, "การบริการของพนักงาน": 71.9, "การแต่งกายพนักงาน": 71.4}, "gmp": {"การจัดการขยะ": 74.0, "การจัดการภูมิทัศน์": 74.2, "ระบบน้ำดื่ม": 73.3, "ห้องน้ำ": 71.6, "พื้นที่โรงอาหาร (GMP)": 73.1, "เสื้อกาวน์": 72.1, "อ่างล้างมือ": 73.8}, "depts": {"ผลิตบรรจุ": 32, "ผลิตผสม": 47, "ควบคุมคุณภาพ": 32, "ขายและการตลาด": 45, "คลังสินค้า": 22, "ศูนย์กระจายสินค้า": 5, "ซ่อมบำรุงยูทิลิตี้": 14, "ธุรการ": 16, "บัญชี": 9, "ซ่อมบำรุงเครื่องจักร": 10, "วิจัยและพัฒนาผลิตภัณฑ์": 11, "ทรัพยากรบุคคล": 6, "สนับสนุนเทคนิคและรับจ้างผลิต": 3, "ความปลอดภัยฯ": 7, "วางแผนผลิต": 4, "ซ่อมบำรุงโรงงานและส่วนกลาง": 7, "ผลิตส่วนกลาง": 5, "ไอที": 2, "จัดซื้อ": 3, "QMS": 2, "ERP": 2, "Project": 1}, "svc_overall": 78.5, "caf_overall": 69.8, "gmp_overall": 73.2}, "2025-09": {"n": 265, "svc": {"การช่วยเหลือทุกหน่วยงาน": 76.2, "การบริการของ รปภ.": 83.2, "การแต่งกายของ รปภ.": 84.9, "ห้องประชุม": 78.2, "ป้ายชี้บ่ง": 77.7, "การจัดส่งเอกสาร": 78.5}, "caf": {"ความสะอาดพื้นที่โรงอาหาร": 73.0, "สิ่งอำนวยความสะดวก": 75.3, "ที่นั่งและพื้นที่": 73.3, "อุปกรณ์รับประทาน": 74.3, "รสชาติอาหาร": 66.0, "ความสดและสะอาดของอาหาร": 67.4, "ปริมาณอาหาร": 68.3, "ความหลากหลายของเมนู": 66.3, "การบริการของพนักงาน": 74.3, "การแต่งกายพนักงาน": 73.2}, "gmp": {"การจัดการขยะ": 73.9, "การจัดการภูมิทัศน์": 74.4, "ระบบน้ำดื่ม": 74.1, "ห้องน้ำ": 71.4, "พื้นที่โรงอาหาร (GMP)": 75.0, "เสื้อกาวน์": 73.6, "อ่างล้างมือ": 74.9}, "depts": {"ผลิตบรรจุ": 30, "ผลิตผสม": 42, "ควบคุมคุณภาพ": 35, "ขายและการตลาด": 32, "คลังสินค้า": 18, "ศูนย์กระจายสินค้า": 9, "ซ่อมบำรุงยูทิลิตี้": 4, "ธุรการ": 15, "บัญชี": 8, "ซ่อมบำรุงเครื่องจักร": 13, "วิจัยและพัฒนาผลิตภัณฑ์": 10, "ทรัพยากรบุคคล": 8, "สนับสนุนเทคนิคและรับจ้างผลิต": 5, "ห้องปฏิบัติการ": 4, "ความปลอดภัยฯ": 4, "วางแผนผลิต": 2, "ซ่อมบำรุงโรงงานและส่วนกลาง": 10, "ผลิตส่วนกลาง": 5, "OEM": 2, "ไอที": 3, "จัดซื้อ": 2, "QMS": 2, "ERP": 1, "Project": 1}, "svc_overall": 79.8, "caf_overall": 71.1, "gmp_overall": 73.9}, "2025-10": {"n": 300, "svc": {"การช่วยเหลือทุกหน่วยงาน": 73.1, "การบริการของ รปภ.": 78.3, "การแต่งกายของ รปภ.": 80.1, "ห้องประชุม": 75.4, "ป้ายชี้บ่ง": 75.6, "การจัดส่งเอกสาร": 74.9}, "caf": {"ความสะอาดพื้นที่โรงอาหาร": 71.4, "สิ่งอำนวยความสะดวก": 73.1, "ที่นั่งและพื้นที่": 72.5, "อุปกรณ์รับประทาน": 72.9, "รสชาติอาหาร": 64.0, "ความสดและสะอาดของอาหาร": 65.3, "ปริมาณอาหาร": 66.9, "ความหลากหลายของเมนู": 64.9, "การบริการของพนักงาน": 70.2, "การแต่งกายพนักงาน": 69.9}, "gmp": {"การจัดการขยะ": 72.0, "การจัดการภูมิทัศน์": 71.8, "ระบบน้ำดื่ม": 70.9, "ห้องน้ำ": 69.1, "พื้นที่โรงอาหาร (GMP)": 71.1, "เสื้อกาวน์": 69.5, "อ่างล้างมือ": 72.1}, "depts": {"ผลิตบรรจุ": 8, "ผลิตผสม": 94, "ควบคุมคุณภาพ": 49, "ขายและการตลาด": 47, "คลังสินค้า": 6, "ศูนย์กระจายสินค้า": 10, "ซ่อมบำรุงยูทิลิตี้": 8, "ธุรการ": 13, "บัญชี": 4, "ซ่อมบำรุงเครื่องจักร": 11, "วิจัยและพัฒนาผลิตภัณฑ์": 9, "ทรัพยากรบุคคล": 8, "ห้องปฏิบัติการ": 7, "ความปลอดภัยฯ": 6, "วางแผนผลิต": 2, "ซ่อมบำรุงโรงงานและส่วนกลาง": 6, "ผลิตส่วนกลาง": 5, "OEM": 1, "ไอที": 3, "พัฒนาธุรกิจ": 1, "QMS": 2}, "svc_overall": 76.2, "caf_overall": 69.1, "gmp_overall": 70.9}, "2025-11": {"n": 262, "svc": {"การช่วยเหลือทุกหน่วยงาน": 76.2, "การบริการของ รปภ.": 82.4, "การแต่งกายของ รปภ.": 83.6, "ห้องประชุม": 77.4, "ป้ายชี้บ่ง": 76.9, "การจัดส่งเอกสาร": 77.3}, "caf": {}, "gmp": {"การจัดการขยะ": 75.2, "การจัดการภูมิทัศน์": 76.3, "ระบบน้ำดื่ม": 74.4, "ห้องน้ำ": 71.5, "พื้นที่โรงอาหาร (GMP)": 74.7, "เสื้อกาวน์": 74.2, "อ่างล้างมือ": 75.6}, "depts": {"ผลิตบรรจุ": 40, "ผลิตผสม": 45, "ควบคุมคุณภาพ": 36, "ขายและการตลาด": 27, "คลังสินค้า": 29, "ศูนย์กระจายสินค้า": 11, "ซ่อมบำรุงยูทิลิตี้": 3, "ธุรการ": 19, "บัญชี": 3, "ซ่อมบำรุงเครื่องจักร": 8, "วิจัยและพัฒนาผลิตภัณฑ์": 6, "ทรัพยากรบุคคล": 8, "ห้องปฏิบัติการ": 1, "ความปลอดภัยฯ": 2, "วางแผนผลิต": 2, "ซ่อมบำรุงโรงงานและส่วนกลาง": 8, "ผลิตส่วนกลาง": 5, "OEM": 1, "ไอที": 3, "พัฒนาธุรกิจ": 1, "QMS": 1, "ERP": 2, "Project": 1}, "svc_overall": 79.0, "caf_overall": null, "gmp_overall": 74.6}, "2025-12": {"n": 319, "svc": {"การช่วยเหลือทุกหน่วยงาน": 75.8, "การบริการของ รปภ.": 81.6, "การแต่งกายของ รปภ.": 83.3, "ห้องประชุม": 78.1, "ป้ายชี้บ่ง": 77.2, "การจัดส่งเอกสาร": 77.5}, "caf": {"ความสะอาดพื้นที่โรงอาหาร": 73.2, "สิ่งอำนวยความสะดวก": 74.7, "ที่นั่งและพื้นที่": 74.3, "อุปกรณ์รับประทาน": 74.3, "รสชาติอาหาร": 66.1, "ความสดและสะอาดของอาหาร": 67.8, "ปริมาณอาหาร": 67.5, "ความหลากหลายของเมนู": 66.3, "การบริการของพนักงาน": 71.4, "การแต่งกายพนักงาน": 71.2}, "gmp": {"การจัดการขยะ": 73.2, "การจัดการภูมิทัศน์": 74.2, "ระบบน้ำดื่ม": 73.9, "ห้องน้ำ": 69.5, "พื้นที่โรงอาหาร (GMP)": 73.7, "เสื้อกาวน์": 73.2, "อ่างล้างมือ": 74.3}, "depts": {"ผลิตบรรจุ": 51, "ผลิตผสม": 46, "ควบคุมคุณภาพ": 45, "ขายและการตลาด": 25, "คลังสินค้า": 30, "ศูนย์กระจายสินค้า": 15, "ซ่อมบำรุงยูทิลิตี้": 6, "ธุรการ": 17, "บัญชี": 13, "ซ่อมบำรุงเครื่องจักร": 12, "วิจัยและพัฒนาผลิตภัณฑ์": 8, "ทรัพยากรบุคคล": 8, "สนับสนุนเทคนิคและรับจ้างผลิต": 4, "ห้องปฏิบัติการ": 7, "ความปลอดภัยฯ": 6, "วางแผนผลิต": 2, "ซ่อมบำรุงโรงงานและส่วนกลาง": 8, "ผลิตส่วนกลาง": 5, "OEM": 1, "ไอที": 4, "พัฒนาธุรกิจ": 1, "จัดซื้อ": 1, "QMS": 2, "ERP": 2}, "svc_overall": 78.9, "caf_overall": 70.7, "gmp_overall": 73.1}, "2026-01": {"n": 226, "svc": {"การช่วยเหลือทุกหน่วยงาน": 78.4, "การบริการของ รปภ.": 84.5, "การแต่งกายของ รปภ.": 84.6, "ห้องประชุม": 80.2, "ป้ายชี้บ่ง": 80.1, "การจัดส่งเอกสาร": 80.0}, "caf": {"ความสะอาดพื้นที่โรงอาหาร": 76.8, "สิ่งอำนวยความสะดวก": 78.4, "ที่นั่งและพื้นที่": 77.7, "อุปกรณ์รับประทาน": 77.0, "รสชาติอาหาร": 71.5, "ความสดและสะอาดของอาหาร": 72.9, "ปริมาณอาหาร": 73.3, "ความหลากหลายของเมนู": 75.8, "การบริการของพนักงาน": 76.6, "การแต่งกายพนักงาน": 76.1}, "gmp": {"การจัดการขยะ": 77.5, "การจัดการภูมิทัศน์": 78.1, "ระบบน้ำดื่ม": 77.7, "ห้องน้ำ": 67.5, "พื้นที่โรงอาหาร (GMP)": 74.2, "เสื้อกาวน์": 73.6, "อ่างล้างมือ": 75.4}, "depts": {"ผลิตบรรจุ": 45, "ผลิตผสม": 41, "ขายในประเทศ": 8, "คลังสินค้าสำเร็จรูป": 13, "ศูนย์กระจายสินค้า (DC)": 8, "ธุรการ": 11, "UT&FAC": 10, "ซ่อมบำรุงเครื่องจักร": 7, "คลังสินค้าวัตถุดิบ": 11, "วิจัยและพัฒนาผลิตภัณฑ์ (R&D)": 1, "บัญชี": 7, "QC Blending": 5, "ทรัพยากรบุคคล": 6, "คอมเมอร์เชี่ยลออฟฟิศ": 1, "SHE": 5, "QC Filling": 4, "QC Packing": 1, "วางแผนผลิต": 7, "QC Center": 7, "QC Incoming": 5, "ผลิตส่วนกลาง": 4, "สนับสนุนด้านเทคนิค": 3, "จัดซื้อจัดจ้าง": 1, "IT": 3, "ERP": 2, "รับจ้างผลิต (OEM)": 2, "พัฒนาธุรกิจ": 2, "QC Spice": 1, "ส่วนกลาง": 4, "ระบบบริหารคุณภาพ (QMS)": 1}, "svc_overall": 81.3, "caf_overall": 75.6, "gmp_overall": 74.9}, "2026-02": {"n": 258, "svc": {"การช่วยเหลือทุกหน่วยงาน": 76.9, "การบริการของ รปภ.": 83.6, "การแต่งกายของ รปภ.": 84.2, "ห้องประชุม": 80.9, "ป้ายชี้บ่ง": 79.6, "การจัดส่งเอกสาร": 78.9}, "caf": {"ความสะอาดพื้นที่โรงอาหาร": 77.2, "สิ่งอำนวยความสะดวก": 77.7, "ที่นั่งและพื้นที่": 78.1, "อุปกรณ์รับประทาน": 76.9, "รสชาติอาหาร": 71.2, "ความสดและสะอาดของอาหาร": 71.5, "ปริมาณอาหาร": 73.8, "ความหลากหลายของเมนู": 75.8, "การบริการของพนักงาน": 75.3, "การแต่งกายพนักงาน": 75.7}, "gmp": {"การจัดการขยะ": 78.1, "การจัดการภูมิทัศน์": 78.5, "ระบบน้ำดื่ม": 77.4, "ห้องน้ำ": 69.6, "พื้นที่โรงอาหาร (GMP)": 74.7, "เสื้อกาวน์": 70.9, "อ่างล้างมือ": 75.9}, "depts": {"ผลิตบรรจุ": 45, "ผลิตผสม": 44, "ขายในประเทศ": 16, "คลังสินค้าสำเร็จรูป": 10, "ศูนย์กระจายสินค้า (DC)": 12, "ธุรการ": 14, "UT&FAC": 7, "ซ่อมบำรุงเครื่องจักร": 12, "คลังสินค้าวัตถุดิบ": 2, "วิจัยและพัฒนาผลิตภัณฑ์ (R&D)": 2, "บัญชี": 6, "QC Blending": 11, "ทรัพยากรบุคคล": 5, "คอมเมอร์เชี่ยลออฟฟิศ": 4, "SHE": 6, "QC Filling": 8, "QC Packing": 12, "วางแผนผลิต": 3, "QC Center": 6, "QC Incoming": 7, "ผลิตส่วนกลาง": 5, "สนับสนุนด้านเทคนิค": 2, "IT": 4, "ERP": 1, "รับจ้างผลิต (OEM)": 2, "พัฒนาธุรกิจ": 1, "QC Spice": 4, "ส่วนกลาง": 6, "ระบบบริหารคุณภาพ (QMS)": 1}, "svc_overall": 80.7, "caf_overall": 75.3, "gmp_overall": 75.0}, "2026-03": {"n": 223, "svc": {"การช่วยเหลือทุกหน่วยงาน": 77.9, "การบริการของ รปภ.": 82.4, "การแต่งกายของ รปภ.": 82.6, "ห้องประชุม": 81.2, "ป้ายชี้บ่ง": 79.9, "การจัดส่งเอกสาร": 79.2}, "caf": {"ความสะอาดพื้นที่โรงอาหาร": 76.7, "สิ่งอำนวยความสะดวก": 78.1, "ที่นั่งและพื้นที่": 78.5, "อุปกรณ์รับประทาน": 77.5, "รสชาติอาหาร": 71.7, "ความสดและสะอาดของอาหาร": 72.9, "ปริมาณอาหาร": 75.6, "ความหลากหลายของเมนู": 76.4, "การบริการของพนักงาน": 76.4, "การแต่งกายพนักงาน": 76.5}, "gmp": {"การจัดการขยะ": 78.9, "การจัดการภูมิทัศน์": 78.9, "ระบบน้ำดื่ม": 77.7, "ห้องน้ำ": 73.8, "พื้นที่โรงอาหาร (GMP)": 77.9, "เสื้อกาวน์": 73.2, "อ่างล้างมือ": 77.8}, "depts": {"ผลิตบรรจุ": 45, "ผลิตผสม": 36, "ขายในประเทศ": 5, "คลังสินค้าสำเร็จรูป": 13, "ศูนย์กระจายสินค้า (DC)": 5, "ธุรการ": 13, "UT&FAC": 8, "ซ่อมบำรุงเครื่องจักร": 12, "คลังสินค้าวัตถุดิบ": 2, "วิจัยและพัฒนาผลิตภัณฑ์ (R&D)": 2, "บัญชี": 7, "QC Blending": 6, "ทรัพยากรบุคคล": 7, "คอมเมอร์เชี่ยลออฟฟิศ": 2, "SHE": 2, "QC Filling": 9, "QC Packing": 6, "วางแผนผลิต": 6, "QC Center": 6, "QC Incoming": 7, "ผลิตส่วนกลาง": 4, "สนับสนุนด้านเทคนิค": 2, "จัดซื้อจัดจ้าง": 1, "IT": 3, "ERP": 1, "รับจ้างผลิต (OEM)": 1, "พัฒนาธุรกิจ": 1, "QC Spice": 4, "ส่วนกลาง": 5, "ระบบบริหารคุณภาพ (QMS)": 1, "บริหารโครงการ": 1}, "svc_overall": 80.5, "caf_overall": 76.0, "gmp_overall": 76.9}, "2026-04": {"n": 244, "svc": {"การช่วยเหลือทุกหน่วยงาน": 78.8, "การบริการของ รปภ.": 83.6, "การแต่งกายของ รปภ.": 84.5, "ห้องประชุม": 80.9, "ป้ายชี้บ่ง": 80.3, "การจัดส่งเอกสาร": 79.9}, "caf": {"ความสะอาดพื้นที่โรงอาหาร": 78.0, "สิ่งอำนวยความสะดวก": 78.7, "ที่นั่งและพื้นที่": 77.5, "อุปกรณ์รับประทาน": 78.3, "รสชาติอาหาร": 71.7, "ความสดและสะอาดของอาหาร": 72.6, "ปริมาณอาหาร": 74.4, "ความหลากหลายของเมนู": 75.7, "การบริการของพนักงาน": 77.0, "การแต่งกายพนักงาน": 76.5}, "gmp": {"การจัดการขยะ": 81.9, "การจัดการภูมิทัศน์": 81.9, "ระบบน้ำดื่ม": 80.8, "ห้องน้ำ": 79.0, "พื้นที่โรงอาหาร (GMP)": 80.9, "เสื้อกาวน์": 75.4, "อ่างล้างมือ": 81.1}, "depts": {"ผลิตบรรจุ": 54, "ผลิตผสม": 32, "ขายในประเทศ": 21, "คลังสินค้าสำเร็จรูป": 1, "ศูนย์กระจายสินค้า (DC)": 8, "ธุรการ": 9, "UT&FAC": 13, "ซ่อมบำรุงเครื่องจักร": 10, "คลังสินค้าวัตถุดิบ": 7, "วิจัยและพัฒนาผลิตภัณฑ์ (R&D)": 8, "ขายต่างประเทศ": 4, "บัญชี": 13, "QC Blending": 8, "ทรัพยากรบุคคล": 5, "คอมเมอร์เชี่ยลออฟฟิศ": 3, "SHE": 2, "QC Filling": 6, "QC Packing": 6, "วางแผนผลิต": 1, "QC Center": 7, "QC Incoming": 4, "ผลิตส่วนกลาง": 3, "สนับสนุนด้านเทคนิค": 3, "จัดซื้อจัดจ้าง": 2, "IT": 3, "ERP": 4, "รับจ้างผลิต (OEM)": 1, "พัฒนาธุรกิจ": 1, "ส่วนกลาง": 3, "ระบบบริหารคุณภาพ (QMS)": 1, "บริหารโครงการ": 1}, "svc_overall": 81.3, "caf_overall": 76.0, "gmp_overall": 80.1}, "2026-05": {"n": 263, "svc": {"การช่วยเหลือทุกหน่วยงาน": 79.8, "การบริการของ รปภ.": 84.9, "การแต่งกายของ รปภ.": 85.4, "ห้องประชุม": 81.8, "ป้ายชี้บ่ง": 80.9, "การจัดส่งเอกสาร": 81.0}, "caf": {"ความสะอาดพื้นที่โรงอาหาร": 78.6, "สิ่งอำนวยความสะดวก": 79.4, "ที่นั่งและพื้นที่": 79.4, "อุปกรณ์รับประทาน": 79.0, "รสชาติอาหาร": 71.9, "ความสดและสะอาดของอาหาร": 72.6, "ปริมาณอาหาร": 74.4, "ความหลากหลายของเมนู": 76.4, "การบริการของพนักงาน": 76.3, "การแต่งกายพนักงาน": 76.6}, "gmp": {"การจัดการขยะ": 82.7, "การจัดการภูมิทัศน์": 83.1, "ระบบน้ำดื่ม": 82.0, "ห้องน้ำ": 80.0, "พื้นที่โรงอาหาร (GMP)": 82.1, "เสื้อกาวน์": 77.0, "อ่างล้างมือ": 81.9}, "depts": {"ผลิตบรรจุ": 58, "ผลิตผสม": 42, "ขายในประเทศ": 13, "คลังสินค้าสำเร็จรูป": 18, "ศูนย์กระจายสินค้า (DC)": 10, "ธุรการ": 22, "UT&FAC": 9, "ซ่อมบำรุงเครื่องจักร": 6, "คลังสินค้าวัตถุดิบ": 2, "วิจัยและพัฒนาผลิตภัณฑ์ (R&D)": 3, "บัญชี": 10, "QC Blending": 11, "ทรัพยากรบุคคล": 6, "SHE": 2, "QC Filling": 9, "QC Packing": 7, "วางแผนผลิต": 1, "QC Center": 5, "QC Incoming": 6, "ผลิตส่วนกลาง": 3, "สนับสนุนด้านเทคนิค": 4, "จัดซื้อจัดจ้าง": 1, "IT": 1, "ERP": 2, "พัฒนาธุรกิจ": 1, "QC Spice": 5, "ส่วนกลาง": 5, "ระบบบริหารคุณภาพ (QMS)": 1}, "svc_overall": 82.3, "caf_overall": 76.4, "gmp_overall": 81.3}};
+const SUGGESTIONS={"caf":{"รสชาติอาหาร":{"2025-03":21,"2025-04":16,"2025-05":9,"2025-06":11,"2025-07":3,"2025-09":1,"2025-10":4,"2025-12":16,"2026-01":13,"2026-02":8,"2026-03":3,"2026-04":7,"2026-05":7},"ข้าวแข็ง":{"2025-06":1,"2025-07":1,"2025-10":2,"2025-12":14,"2026-01":1,"2026-04":1,"2026-05":2},"ความหลากหลายของเมนู":{"2025-03":10,"2025-04":11,"2025-05":13,"2025-06":5,"2025-07":1,"2025-08":5,"2025-09":2,"2025-10":5,"2025-12":7,"2026-01":7,"2026-02":7,"2026-03":4,"2026-04":4,"2026-05":5},"ความสดใหม่ของวัตถุดิบ และความสะอาด":{"2025-03":9,"2025-04":15,"2025-05":4,"2025-06":6,"2025-07":1,"2025-08":1,"2025-09":2,"2025-10":1,"2025-12":2,"2026-01":4,"2026-03":1,"2026-04":2,"2026-02":1,"2026-05":8},"ข้าวแฉะ":{"2025-03":3,"2025-04":2,"2025-05":1,"2025-12":2,"2026-01":1},"ปริมาณอาหาร":{"2025-03":15,"2025-04":7,"2025-05":12,"2025-06":3,"2025-07":5,"2025-08":5,"2025-09":3,"2025-10":4,"2025-12":1,"2026-01":2,"2026-02":1,"2026-03":1,"2026-04":1,"2026-05":3},"ร้านค้าขายแพง":{"2025-03":5,"2025-04":2,"2025-06":5,"2025-07":11,"2025-08":1,"2025-09":2,"2025-10":2,"2025-12":1,"2026-01":3,"2026-02":1},"ควรปรับปรุงการแต่งกายของพนักงานโรงอาหาร":{"2025-03":1,"2025-05":1,"2025-12":1,"2026-01":1,"2026-04":1},"โรงอาหารอากาศร้อน":{"2025-03":3,"2025-04":10,"2025-05":3,"2025-06":7,"2025-07":1,"2025-08":5,"2025-09":3,"2025-10":4,"2026-02":2,"2026-03":4,"2026-04":8,"2026-05":4},"ควรปรับปรุงการพูดจา - การให้บริการของพนักงานโรงอาหาร":{"2025-03":3,"2025-04":11,"2025-05":5,"2025-06":2,"2025-10":1,"2026-01":1,"2026-05":4},"ภาชนะใส่อาหารไม่สะอาด":{"2025-04":2,"2025-05":4,"2026-02":1,"2026-05":1},"ที่นั่งในโรงอาหารไม่เพียงพอ":{"2025-06":4,"2025-09":1,"2025-10":1,"2026-04":1},"ช้อน ส้อมไม่แข็งแรง":{"2025-06":2,"2025-07":1,"2025-08":1,"2025-10":1,"2026-03":1},"มีกลิ่นเหม็นในโรงอาหาร":{"2025-03":1,"2025-05":1,"2025-09":1,"2026-02":1},"อยากให้มีผัดกระเพราทุกวัน":{"2025-04":1,"2025-05":1,"2025-06":1},"การกำหนดราคาอาหารของร้านค้า":{"2025-06":3,"2026-05":1},"เปลี่ยนเป็นข้าวหอมมะลิ":{"2025-05":2},"ระบบคูปองสแกนไม่ค่อยติด":{"2025-04":1},"ไม่มีน้ำอัดลมขาย":{"2025-04":1},"การจัดการตู้เย็นในโรงอาหาร":{"2026-01":5,"2026-02":2},"สิ่งอำนวยความสะดวกในโรงอาหารไม่เพียงพอ":{"2026-01":2,"2026-02":2}},"gmp":{"ระบบระบายอากาศให้ห้องน้ำ":{"2025-03":2,"2025-04":2,"2025-05":1,"2025-06":1,"2025-07":1,"2025-08":2,"2025-10":2,"2026-05":3},"ห้องน้ำไม่เพียงพอ":{"2025-05":3,"2025-06":2,"2025-07":1,"2025-08":3,"2025-10":2,"2026-01":2,"2026-03":1,"2026-04":2,"2026-05":2},"ห้องน้ำไม่สะอาด":{"2025-03":5,"2025-04":2,"2025-05":1,"2025-06":1,"2025-07":1,"2026-01":9,"2026-02":4,"2026-03":1,"2026-05":3},"เสื้อกาวน์มีกลิ่น-ไม่สะอาด":{"2025-04":1,"2025-05":2,"2025-07":2,"2025-08":1,"2025-09":1,"2025-10":1},"กระดาษทิชชูไม่เพียงพอ":{"2025-04":1,"2025-06":2,"2025-08":1,"2025-10":1,"2026-01":22,"2026-02":8,"2026-04":3},"ขยะล้น":{"2025-03":2,"2025-04":2,"2026-04":1},"ตู้น้ำดื่มเสียบ่อย-เก่า":{"2025-03":1,"2025-04":1},"ตู้น้ำดื่มไม่สะอาด":{"2025-05":1,"2025-10":1},"ควรมีรองเท้าเข้าห้องน้ำ":{"2025-03":1,"2026-03":2,"2026-04":1},"แสงสว่างในห้องน้ำไม่เพียงพอ":{"2025-03":1},"ห้องน้ำตันบ่อย":{"2025-03":1,"2026-03":1},"ระบบระบายอากาศในห้องเคมีภัณฑ์":{"2025-03":1},"ถังขยะในห้องน้ำ":{"2026-01":2},"สิ่งอำนวยความสะดวกในห้องน้ำไม่เพียงพอ":{"2026-01":2,"2026-04":1},"สบู่ไม่เพียงพอ/ไม่มีฟอง":{"2026-01":1,"2026-02":1,"2026-03":1,"2026-04":1,"2026-05":1}},"svc":{"เพิ่มพื้นที่จอดรถจักรยาน จักรยานยนต์ รถยนต์":{"2025-04":1,"2025-05":2,"2025-06":1,"2025-07":3,"2025-08":3,"2025-10":6,"2026-01":2,"2026-02":3,"2026-03":1,"2026-05":2},"อยากได้ภาชนะกะกลางคืนกลับ":{"2025-05":4,"2025-06":3,"2025-07":3,"2025-08":2,"2025-09":1,"2025-10":1,"2026-02":3,"2026-03":1},"ที่พักเบรคไม่เพียงพอ":{"2025-05":1,"2025-06":1,"2025-07":4,"2025-10":2,"2026-03":1,"2026-05":1},"เสื้อกาวน์ไม่เพียงพอ":{"2025-04":1,"2025-05":1,"2025-07":1,"2025-08":2,"2025-10":1,"2026-01":1},"เปิดให้ใช้บริการเครื่องทำน้ำแข็ง":{"2025-05":6},"เปลี่ยนระบบสวัสดิการอาหารเป็นให้เงิน 25 บาทแทน":{"2025-03":2,"2025-05":1,"2025-07":1,"2025-08":1,"2026-01":1,"2026-02":1},"ให้รปภ. ปิดทายรถเบาๆ":{"2025-04":2,"2025-05":1,"2025-06":1,"2026-01":1,"2026-02":1,"2026-05":1},"ระบบระบายอากาศในห้องเคมีภัณฑ์":{"2025-03":1},"รปภ.ในไลน์ผลิตนั่งหลับในกะกลางคืน":{"2025-04":1},"แม่บ้านกะกลางคืนไม่ค่อยทำความสะอาดห้องน้ำ":{"2025-04":1,"2026-01":3},"ควรจัดสรรทางขี่จักรยานให้ชัดเจน":{"2025-10":1},"อยากให้เบิกสินค้าฉุกเฉินได้":{"2026-01":1},"เพิ่มสวัสดิการน้ำผลไม้/เครื่องดื่ม":{"2026-01":2},"ตู้หยอดเหรียญ":{"2026-03":1}}};
+const ALL_MONTHS=Object.keys(STATS).sort();
+const MONTH_LABELS={'2025-03':'มี.ค. 68','2025-04':'เม.ย. 68','2025-05':'พ.ค. 68','2025-06':'มิ.ย. 68','2025-07':'ก.ค. 68','2025-08':'ส.ค. 68','2025-09':'ก.ย. 68','2025-10':'ต.ค. 68','2025-11':'พ.ย. 68','2025-12':'ธ.ค. 68','2026-01':'ม.ค. 69','2026-02':'ก.พ. 69','2026-03':'มี.ค. 69','2026-04':'เม.ย. 69','2026-05':'พ.ค. 69'};
+const OLD_SHOP=['2025-03','2025-04','2025-05','2025-06','2025-07','2025-08','2025-09','2025-10'];
+const NEW_SHOP=['2025-12','2026-01','2026-02','2026-03','2026-04','2026-05'];
+const MONTHS_2025=ALL_MONTHS.filter(m=>m<'2026-01');
+const MONTHS_2026=ALL_MONTHS.filter(m=>m>='2026-01');
+
+function getThr(section,months){
+  if(section==='caf')return{thr:75,label:'75%'};
+  const has25=months.some(m=>m<'2026-01'),has26=months.some(m=>m>='2026-01');
+  if(has26&&!has25)return{thr:80,label:'80% (2569)'};
+  if(has25&&!has26)return{thr:85,label:'85% (2568)'};
+  return{thr:85,label:'85%/80%',mixed:true,thr25:85,thr26:80};
+}
+
+let filteredMonths=[...ALL_MONTHS],charts={};
+
+function init(){
+  const f=document.getElementById('fromMonth'),t=document.getElementById('toMonth');
+  ALL_MONTHS.forEach(m=>{f.innerHTML+=`<option value="${m}">${MONTH_LABELS[m]}</option>`;t.innerHTML+=`<option value="${m}">${MONTH_LABELS[m]}</option>`;});
+  t.value=ALL_MONTHS[ALL_MONTHS.length-1];
+  renderYearCompare();
+  applyFilter();
+  renderSug2026();
+}
+
+function applyFilter(){
+  const from=document.getElementById('fromMonth').value,to=document.getElementById('toMonth').value;
+  filteredMonths=ALL_MONTHS.filter(m=>m>=from&&m<=to);
+  const fl=filteredMonths.length;
+  document.getElementById('filterInfo').textContent=`แสดง ${fl} เดือน (${MONTH_LABELS[filteredMonths[0]]} – ${MONTH_LABELS[filteredMonths[fl-1]]})`;
+  updateKPIs();updateAllCharts();
+}
+
+function avg(arr){return arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:null;}
+
+function renderYearCompare(){
+  function makeGauge(canvasId,labelId,val,thr,color){
+    destroyChart(canvasId);
+    const el=document.getElementById(canvasId);
+    if(!el)return;
+    const pct=val!=null?Math.min(Math.max(val,0),100):0;
+    const pass=val!=null&&val>=thr;
+    const fillColor=val==null?'#475569':(pass?color:'#ef4444');
+    const displayText=val!=null?val.toFixed(1)+'%':'N/A';
+    // Instance plugin — draws score text inside arc after each render
+    const centerPlugin={
+      id:'gc_'+canvasId,
+      afterDraw(chart){
+        const{ctx,chartArea}=chart;
+        if(!chartArea)return;
+        const cx=(chartArea.left+chartArea.right)/2;
+        const cy=chartArea.bottom-6;
+        ctx.save();
+        ctx.font='bold 14px "Segoe UI",sans-serif';
+        ctx.fillStyle=fillColor;
+        ctx.textAlign='center';
+        ctx.textBaseline='bottom';
+        ctx.fillText(displayText,cx,cy);
+        ctx.restore();
+      }
+    };
+    charts[canvasId]=new Chart(el.getContext('2d'),{
+      type:'doughnut',
+      data:{datasets:[{
+        data:[pct,100-pct],
+        backgroundColor:[fillColor,'rgba(30,41,59,0.85)'],
+        borderWidth:0
+      }]},
+      options:{
+        circumference:180,   // Chart.js 4.x = DEGREES (not radians!) 180° = half circle
+        rotation:-90,        // Chart.js 4.x = DEGREES; -90° = start from left
+        responsive:false,
+        cutout:'68%',
+        plugins:{
+          legend:{display:false},
+          tooltip:{enabled:false},
+          datalabels:{display:false}
+        }
+      },
+      plugins:[centerPlugin]
+    });
+    const lbl=document.getElementById(labelId);
+    if(lbl)lbl.textContent=val!=null?`เป้า ${thr}% · ${pass?'✓ ผ่าน':'✗ ไม่ผ่าน'}`:'ไม่มีข้อมูล';
+    if(lbl)lbl.style.color=pass?'#22c55e':'#ef4444';
+  }
+  function yrData(months,yr){
+    const svcV=months.map(m=>STATS[m]?.svc_overall).filter(v=>v!=null);
+    const cafV=months.map(m=>STATS[m]?.caf_overall).filter(v=>v!=null);
+    const gmpV=months.map(m=>STATS[m]?.gmp_overall).filter(v=>v!=null);
+    const nV=months.reduce((s,m)=>s+(STATS[m]?.n||0),0);
+    const svcA=avg(svcV),cafA=avg(cafV),gmpA=avg(gmpV);
+    const sThr=yr===2025?85:80,gThr=yr===2025?85:80;
+    return{svcA,cafA,gmpA,nV,sThr,gThr};
+  }
+  const d25=yrData(MONTHS_2025,2025);
+  makeGauge('gauge2025svc','gauge2025svc-label',d25.svcA,d25.sThr,'#38bdf8');
+  makeGauge('gauge2025caf','gauge2025caf-label',d25.cafA,75,'#fb923c');
+  makeGauge('gauge2025gmp','gauge2025gmp-label',d25.gmpA,d25.gThr,'#34d399');
+  document.getElementById('yr2025rows').innerHTML=
+    `<div class="yr-row"><span>👥 ผู้ประเมิน</span><span class="yr-score" style="color:#a78bfa">${d25.nV.toLocaleString()} คน (${MONTHS_2025.length} เดือน)</span></div>`;
+  const d26=yrData(MONTHS_2026,2026);
+  makeGauge('gauge2026svc','gauge2026svc-label',d26.svcA,d26.sThr,'#38bdf8');
+  makeGauge('gauge2026caf','gauge2026caf-label',d26.cafA,75,'#fb923c');
+  makeGauge('gauge2026gmp','gauge2026gmp-label',d26.gmpA,d26.gThr,'#34d399');
+  document.getElementById('yr2026rows').innerHTML=
+    `<div class="yr-row"><span>👥 ผู้ประเมิน</span><span class="yr-score" style="color:#a78bfa">${d26.nV.toLocaleString()} คน (${MONTHS_2026.length} เดือน)</span></div>`;
+}
+
+function updateKPIs(){
+  const ms=filteredMonths;
+  const svcV=ms.map(m=>STATS[m]?.svc_overall).filter(v=>v!=null);
+  const cafV=ms.map(m=>STATS[m]?.caf_overall).filter(v=>v!=null);
+  const gmpV=ms.map(m=>STATS[m]?.gmp_overall).filter(v=>v!=null);
+  const nTotal=ms.reduce((s,m)=>s+(STATS[m]?.n||0),0);
+  const svcAvg=avg(svcV),cafAvg=avg(cafV),gmpAvg=avg(gmpV);
+  const sI=getThr('svc',ms),gI=getThr('gmp',ms);
+  document.getElementById('kpi-svc').textContent=svcAvg?svcAvg.toFixed(1)+'%':'N/A';
+  document.getElementById('kpi-caf').textContent=cafAvg?cafAvg.toFixed(1)+'%':'N/A';
+  document.getElementById('kpi-gmp').textContent=gmpAvg?gmpAvg.toFixed(1)+'%':'N/A';
+  document.getElementById('kpi-n').textContent=nTotal.toLocaleString();
+  document.getElementById('kpi-period').textContent=`${ms.length} เดือน`;
+  document.getElementById('tgt-svc').textContent=`เป้าหมาย: ${sI.label}`;
+  document.getElementById('tgt-gmp').textContent=`เป้าหมาย: ${gI.label}`;
+  setBadge('badge-svc',svcAvg,sI.thr);setBadge('badge-caf',cafAvg,75);setBadge('badge-gmp',gmpAvg,gI.thr);
+}
+
+function setBadge(id,val,thr){
+  const el=document.getElementById(id);
+  if(!val){el.className='badge badge-na';el.textContent='ไม่มีข้อมูล';return;}
+  const v=parseFloat(val);
+  el.className='badge '+(v>=thr?'badge-pass':'badge-fail');
+  el.textContent=v>=thr?`✓ ผ่าน (เป้า ${thr}%)`:`✗ ไม่ผ่าน (เป้า ${thr}%)`;
+}
+
+function destroyChart(id){if(charts[id]){charts[id].destroy();delete charts[id];}}
+function makeChart(id,cfg){destroyChart(id);const el=document.getElementById(id);if(!el)return;charts[id]=new Chart(el.getContext('2d'),cfg);return charts[id];}
+
+const dk={
+  plugins:{
+    legend:{labels:{color:'#94a3b8',font:{size:13},padding:16}},
+    tooltip:{backgroundColor:'#1e293b',titleColor:'#e2e8f0',bodyColor:'#94a3b8',borderColor:'#334155',borderWidth:1,titleFont:{size:13},bodyFont:{size:13},padding:10}
+  },
+  scales:{
+    x:{ticks:{color:'#94a3b8',font:{size:13}},grid:{color:'rgba(51,65,85,.5)'}},
+    y:{ticks:{color:'#94a3b8',font:{size:13}},grid:{color:'rgba(51,65,85,.5)'}}
+  }
+};
+
+function thrLine(val,label,color){
+  return{type:'line',mode:'horizontal',scaleID:'y',value:val,borderColor:color,borderWidth:2,borderDash:[6,4],
+    label:{content:label,display:true,color:color,font:{size:12,weight:'bold'},position:'end',backgroundColor:'rgba(15,23,42,.85)',padding:{x:6,y:3}}};
+}
+
+function buildAnnotations(section,months){
+  const ti=getThr(section,months);
+  const col=section==='svc'?'#38bdf8':section==='caf'?'#fb923c':'#34d399';
+  if(ti.mixed)return{thr25:thrLine(ti.thr25,`เป้า 2568: ${ti.thr25}%`,col),thr26:thrLine(ti.thr26,`เป้า 2569: ${ti.thr26}%`,col+'99')};
+  return{thr:thrLine(ti.thr,`เป้า ${ti.label}`,col)};
+}
+
+function updateAllCharts(){
+  updateOverallChart();updateRespondentChart();
+  updateDetailChart('svc','chartSvc','#38bdf8');
+  updateDetailChart('caf','chartCaf','#fb923c',75);
+  updateDetailChart('gmp','chartGmp','#34d399');
+  updateSuggestionCharts();updateVendorTab();
+}
+
+// ─── OVERVIEW: Grouped bar + threshold lines ───
+function updateOverallChart(){
+  const ms=filteredMonths,labels=ms.map(m=>MONTH_LABELS[m]);
+  const svcThr=ms.map(m=>m>='2026-01'?80:85);
+  const gmpThr=ms.map(m=>m>='2026-01'?80:85);
+  const cafThr=ms.map(()=>75);
+  const bar=[
+    {type:'bar',label:'บริการธุรการ',data:ms.map(m=>STATS[m]?.svc_overall??null),backgroundColor:'rgba(56,189,248,.75)',borderColor:'#38bdf8',borderWidth:1,borderRadius:5,order:2},
+    {type:'bar',label:'โรงอาหาร',data:ms.map(m=>STATS[m]?.caf_overall??null),backgroundColor:'rgba(251,146,60,.75)',borderColor:'#fb923c',borderWidth:1,borderRadius:5,order:2},
+    {type:'bar',label:'GMP สุขลักษณะ',data:ms.map(m=>STATS[m]?.gmp_overall??null),backgroundColor:'rgba(52,211,153,.75)',borderColor:'#34d399',borderWidth:1,borderRadius:5,order:2}
+  ];
+  const lines=[
+    {type:'line',label:'เป้าบริการ',data:svcThr,borderColor:'#38bdf8',borderWidth:2,borderDash:[6,4],pointRadius:0,fill:false,tension:0,order:1,datalabels:{display:false}},
+    {type:'line',label:'เป้าโรงอาหาร',data:cafThr,borderColor:'#fb923c',borderWidth:2,borderDash:[6,4],pointRadius:0,fill:false,tension:0,order:1,datalabels:{display:false}},
+    {type:'line',label:'เป้า GMP',data:gmpThr,borderColor:'#34d399',borderWidth:2,borderDash:[6,4],pointRadius:0,fill:false,tension:0,order:1,datalabels:{display:false}}
+  ];
+  makeChart('chartOverall',{
+    type:'bar',data:{labels,datasets:[...bar,...lines]},
+    options:{
+      responsive:true,interaction:{intersect:false,mode:'index'},
+      plugins:{
+        ...dk.plugins,
+        legend:{labels:{color:'#94a3b8',font:{size:13},padding:16,filter:item=>!item.text.startsWith('เป้า')}},
+        datalabels:{display:ctx=>ctx.dataset.type==='bar'&&ctx.parsed.y!=null,color:'#fff',font:{weight:'bold',size:11},formatter:v=>v?v.toFixed(1)+'%':'',anchor:'center',align:'center',rotation:-90,clamp:true},
+        tooltip:{...dk.plugins.tooltip,callbacks:{label:ctx=>ctx.dataset.type==='line'?`${ctx.dataset.label}: ${ctx.parsed.y}%`:`${ctx.dataset.label}: ${ctx.parsed.y!=null?ctx.parsed.y.toFixed(1)+'%':'N/A'}`}}
+      },
+      scales:{...dk.scales,y:{...dk.scales.y,min:40,max:100,ticks:{...dk.scales.y.ticks,callback:v=>v+'%',stepSize:5},title:{display:true,text:'คะแนน (%)',color:'#94a3b8',font:{size:13}}}}
+    }
+  });
+}
+
+// ─── RESPONDENT: Pie if single month, Bar if multiple ───
+function updateRespondentChart(){
+  const ms=filteredMonths,isSingle=ms.length===1;
+  if(isSingle){
+    // PIE chart: department breakdown
+    const month=ms[0];
+    const depts=STATS[month]?.depts||{};
+    const sorted=Object.entries(depts).sort((a,b)=>b[1]-a[1]);
+    const total=STATS[month]?.n||0;
+    if(!sorted.length){
+      destroyChart('chartRespondents');
+      document.getElementById('chartRespondents').getContext('2d').clearRect(0,0,9999,9999);
+      return;
+    }
+    const PIE_COLORS=['#38bdf8','#a78bfa','#34d399','#fb923c','#f472b6','#fbbf24','#60a5fa','#4ade80','#e879f9','#f87171','#94a3b8','#67e8f9','#c084fc','#86efac','#fed7aa'];
+    makeChart('chartRespondents',{
+      type:'pie',
+      data:{
+        labels:sorted.map(([d,n])=>`${d} (${n} คน)`),
+        datasets:[{
+          data:sorted.map(([,n])=>n),
+          backgroundColor:sorted.map((_,i)=>PIE_COLORS[i%PIE_COLORS.length]),
+          borderColor:'#1e293b',borderWidth:2
+        }]
+      },
+      options:{
+        responsive:true,
+        plugins:{
+          legend:{position:'right',labels:{color:'#94a3b8',font:{size:12},padding:10,boxWidth:14}},
+          tooltip:{...dk.plugins.tooltip,callbacks:{label:ctx=>`${ctx.label}: ${(ctx.parsed/total*100).toFixed(1)}%`}},
+          datalabels:{
+            color:'#fff',font:{weight:'bold',size:11},
+            formatter:(v,ctx)=>{
+              const pct=(v/total*100);
+              return pct>=4?pct.toFixed(0)+'%':'';
+            },
+            textShadowColor:'rgba(0,0,0,.6)',textShadowBlur:4
+          },
+          title:{display:true,text:`ผู้ประเมินแยกแผนก — ${MONTH_LABELS[month]} (รวม ${total} คน)`,color:'#e2e8f0',font:{size:14,weight:'bold'},padding:{bottom:16}}
+        }
+      }
+    });
+  } else {
+    // BAR chart: respondents per month
+    makeChart('chartRespondents',{
+      type:'bar',
+      data:{labels:ms.map(m=>MONTH_LABELS[m]),datasets:[{
+        label:'จำนวนผู้ประเมิน',data:ms.map(m=>STATS[m]?.n||0),
+        backgroundColor:ms.map((_,i)=>`hsla(${(i*30+200)%360},70%,55%,0.75)`),borderRadius:6
+      }]},
+      options:{
+        responsive:true,
+        onClick:(e,els)=>{if(els.length>0)showDeptBar(ms[els[0].index]);},
+        plugins:{
+          ...dk.plugins,
+          datalabels:{color:'#fff',font:{weight:'bold',size:11},formatter:v=>v.toLocaleString()+' คน',anchor:'center',align:'center',rotation:-90,clamp:true},
+          tooltip:{...dk.plugins.tooltip,callbacks:{afterLabel:ctx=>{
+            const depts=STATS[ms[ctx.dataIndex]]?.depts||{};
+            const top=Object.entries(depts).sort((a,b)=>b[1]-a[1]).slice(0,3);
+            return top.length?'Top: '+top.map(([d,n])=>`${d}(${n})`).join(', '):'';
+          }}}
+        },
+        scales:{...dk.scales,y:{...dk.scales.y,min:0,ticks:{...dk.scales.y.ticks,callback:v=>v+' คน'},title:{display:true,text:'จำนวน (คน)',color:'#94a3b8',font:{size:13}}}}
+      }
+    });
+  }
+}
+
+// Show dept detail as temporary pie when bar clicked (multi-month)
+function showDeptBar(month){
+  const depts=STATS[month]?.depts||{},total=STATS[month]?.n||0;
+  const sorted=Object.entries(depts).sort((a,b)=>b[1]-a[1]);
+  const PIE_COLORS=['#38bdf8','#a78bfa','#34d399','#fb923c','#f472b6','#fbbf24','#60a5fa','#4ade80','#e879f9','#f87171','#94a3b8','#67e8f9','#c084fc','#86efac'];
+  if(!sorted.length)return;
+  // Create modal
+  let modal=document.getElementById('deptModal');
+  if(!modal){
+    modal=document.createElement('div');
+    modal.id='deptModal';
+    modal.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;align-items:center;justify-content:center;';
+    modal.innerHTML=`<div style="background:#1e293b;border:1px solid #334155;border-radius:16px;padding:24px;max-width:560px;width:92%;max-height:85vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h3 id="deptModalTitle" style="font-size:15px;font-weight:700;"></h3>
+        <button onclick="document.getElementById('deptModal').style.display='none'" style="background:none;border:none;color:#94a3b8;font-size:22px;cursor:pointer;">✕</button>
+      </div>
+      <canvas id="deptPieChart" style="max-height:380px"></canvas>
+    </div>`;
+    document.body.appendChild(modal);
+    modal.addEventListener('click',e=>{if(e.target===modal)modal.style.display='none';});
+  }
+  document.getElementById('deptModalTitle').textContent=`ผู้ประเมินแยกแผนก — ${MONTH_LABELS[month]} (รวม ${total} คน)`;
+  modal.style.display='flex';
+  if(charts['deptPie']){charts['deptPie'].destroy();delete charts['deptPie'];}
+  const canvas=document.getElementById('deptPieChart');
+  charts['deptPie']=new Chart(canvas.getContext('2d'),{
+    type:'pie',
+    data:{
+      labels:sorted.map(([d,n])=>`${d} (${n} คน)`),
+      datasets:[{data:sorted.map(([,n])=>n),backgroundColor:sorted.map((_,i)=>PIE_COLORS[i%PIE_COLORS.length]),borderColor:'#1e293b',borderWidth:2}]
+    },
+    options:{
+      responsive:true,
+      plugins:{
+        legend:{position:'right',labels:{color:'#94a3b8',font:{size:11},padding:8,boxWidth:12}},
+        datalabels:{color:'#fff',font:{weight:'bold',size:11},formatter:(v)=>{const p=(v/total*100);return p>=4?p.toFixed(0)+'%':'';}}
+      }
+    }
+  });
+}
+
+function updateDetailChart(section,chartId,color,fixedThr){
+  const ms=filteredMonths,isSingle=ms.length===1;
+  const ti=fixedThr?{thr:fixedThr,label:fixedThr+'%'}:getThr(section,ms);
+  const ann=fixedThr?{thr:thrLine(fixedThr,`เป้า ${fixedThr}%`,color)}:buildAnnotations(section,ms);
+  if(isSingle){
+    const sdata=STATS[ms[0]]?.[section]||{};
+    const labels=Object.keys(sdata),values=Object.values(sdata);
+    makeChart(chartId,{type:'bar',data:{labels,datasets:[{label:MONTH_LABELS[ms[0]],data:values,backgroundColor:values.map(v=>v>=ti.thr?'rgba(34,197,94,.72)':'rgba(239,68,68,.72)'),borderRadius:6}]},
+      options:{indexAxis:'y',responsive:true,plugins:{...dk.plugins,
+        datalabels:{
+          color:'#fff',
+          font:{weight:'bold',size:14},
+          formatter:v=>v!=null?v.toFixed(1)+'%':'',
+          anchor:'center',
+          align:'center',
+          rotation:0,
+          clamp:true
+        },
+        annotation:{annotations:ann}},
+        scales:{x:{...dk.scales.x,min:0,max:108,ticks:{...dk.scales.x.ticks,callback:v=>v+'%',stepSize:10}},y:{ticks:{color:'#94a3b8',font:{size:13}},grid:{color:'rgba(51,65,85,.3)'}}}}
+    });
+  } else {
+    const allSubs=new Set();ms.forEach(m=>Object.keys(STATS[m]?.[section]||{}).forEach(k=>allSubs.add(k)));
+    const subs=[...allSubs];
+    const pal=['#38bdf8','#a78bfa','#34d399','#fb923c','#f472b6','#fbbf24','#60a5fa','#4ade80','#e879f9','#f87171'];
+    makeChart(chartId,{type:'bar',data:{labels:ms.map(m=>MONTH_LABELS[m]),datasets:subs.map((sub,i)=>{return{label:sub,data:ms.map(m=>STATS[m]?.[section]?.[sub]??null),backgroundColor:pal[i%pal.length]+'bb',borderColor:pal[i%pal.length],borderWidth:1,borderRadius:4,borderSkipped:false};})},
+      options:{responsive:true,interaction:{intersect:false,mode:'index'},plugins:{...dk.plugins,datalabels:{display:false},annotation:{annotations:ann}},scales:{...dk.scales,y:{...dk.scales.y,min:40,max:100,ticks:{...dk.scales.y.ticks,callback:v=>v+'%',stepSize:5}}}}
+    });
+  }
+}
+
+function updateSuggestionCharts(){
+  const ms=filteredMonths;
+  renderSugChart('chartSugCaf','tableSugCaf',SUGGESTIONS.caf,ms,'#fb923c');
+  renderSugChart('chartSugGmp','tableSugGmp',SUGGESTIONS.gmp,ms,'#34d399');
+  renderSugChart('chartSugSvc','tableSugSvc',SUGGESTIONS.svc,ms,'#38bdf8');
+}
+
+function renderSugChart(chartId,tableId,data,months,color){
+  const totals={};Object.entries(data).forEach(([sub,monthly])=>{let s=0;months.forEach(m=>{if(monthly[m])s+=monthly[m];});if(s>0)totals[sub]=s;});
+  const sorted=Object.entries(totals).sort((a,b)=>b[1]-a[1]);
+  if(!sorted.length){destroyChart(chartId);document.getElementById(tableId).innerHTML='<div class="no-data">ไม่มีข้อเสนอแนะในช่วงนี้</div>';return;}
+  const labels=sorted.map(([k])=>k),values=sorted.map(([,v])=>v),total=values.reduce((a,b)=>a+b,0),maxV=values[0]||1;
+  makeChart(chartId,{type:'bar',data:{labels,datasets:[{label:'จำนวน (ครั้ง)',data:values,backgroundColor:color+'bb',borderRadius:6}]},
+    options:{indexAxis:'y',responsive:true,plugins:{...dk.plugins,
+      datalabels:{
+        color:'#fff',
+        font:{weight:'bold',size:13},
+        formatter:v=>v,
+        anchor:'center',
+        align:'center',
+        rotation:0,
+        clamp:true
+      }},
+      scales:{x:{...dk.scales.x},y:{ticks:{color:'#94a3b8',font:{size:13}},grid:{color:'rgba(51,65,85,.3)'}}}}
+  });
+  document.getElementById(tableId).innerHTML=`<table style="margin-top:14px"><thead><tr><th>ข้อเสนอแนะ</th><th style="text-align:right">จำนวน</th><th>สัดส่วน</th></tr></thead><tbody>
+    ${sorted.map(([k,v])=>`<tr><td>${k}</td><td style="text-align:right;font-weight:700">${v}</td><td><div class="bar-cell"><div class="mini-bar" style="width:${(v/maxV*120).toFixed(0)}px"></div>${(v/total*100).toFixed(0)}%</div></td></tr>`).join('')}</tbody></table>`;
+}
+
+function renderSug2026(){
+  const items=[
+    {text:'โรงอาหารติดแอร์',tags:['caf'],type:'negative'},{text:'ดี',tags:[],type:'positive'},
+    {text:'โรงอาหารร้อนครับ ติดแอร์',tags:['caf'],type:'negative'},
+    {text:'พื้นที่จอดรถจักรยานไม่เพียงพอ, ห้องน้ำไม่เพียงพอ, โรงอาหารร้อนอบอ้าว',tags:['svc','gmp','caf'],type:'negative'},
+    {text:'ขอบคุณที่ใส่ใจเราค่ะ',tags:[],type:'positive'},
+    {text:'ร้านเก่าอร่อยกว่า มีส้มตำด้วย',tags:['caf'],type:'negative'},
+    {text:'สบู่ในห้องน้ำไม่มีฟอง | อาหารตอนนี้ถูกปากดี',tags:['gmp','caf'],type:'negative'},
+    {text:'อยากให้โรงอาหารติดแอร์เพราะอากาศร้อน',tags:['caf'],type:'negative'},
+    {text:'ช้อนส้อมมีความมัน',tags:['caf'],type:'negative'},
+    {text:'พนักงานส่งเอกสารบริการดีมากค่ะ (น้องพลอย)',tags:['svc'],type:'positive'},
+    {text:'ห้องน้ำที่137 เหม็น ท่อตัน มีคราบ',tags:['gmp'],type:'negative'},
+    {text:'รองเท้าเข้าห้องน้ำสกปรก เหม็น ควรหมุนเวียนทำความสะอาด',tags:['gmp'],type:'negative'},
+    {text:'อยากได้จานช้อนแก้วน้ำกะกลางคืนกลับ',tags:['svc'],type:'negative'},
+    {text:'ตู้หยอดเหรียญกินตังไม่จ่ายของ',tags:['svc'],type:'negative'},
+    {text:'อาหารในโรงบาง เมนูไม่สดใหม่ | การซ่อมห้องน้ำล่าช้า',tags:['caf','gmp'],type:'negative'},
+    {text:'ระยะหลังเหลืออาหาร 2 อย่างตอนเที่ยง ควรเพิ่มความหลากหลาย',tags:['caf'],type:'negative'},
+    {text:'ควรปรับปรุงรสชาติของอาหาร',tags:['caf'],type:'negative'},
+    {text:'รสมือแม่ครัวไม่นิ่ง บางวันหวาน เค็ม จืด',tags:['caf'],type:'negative'},
+    {text:'ห้องน้ำเหม็น ฝารองนั่งสกปรก อยากเปลี่ยนใหม่ | อาหารมีแต่เมนูไก่',tags:['gmp','caf'],type:'negative'},
+    {text:'ควรซักรองเท้าห้องน้ำ 2–3 ครั้ง/สัปดาห์',tags:['gmp'],type:'negative'}
+  ];
+  const tl={caf:'โรงอาหาร',gmp:'GMP',svc:'บริการ'};
+  document.getElementById('sug2026list').innerHTML=items.map(it=>`<div class="sug-raw-item ${it.type}">${it.type==='positive'?'✅':'⚠️'} ${it.text}${it.tags.map(t=>`<span class="tag tag-${t}">${tl[t]}</span>`).join('')}</div>`).join('');
+}
+
+function updateVendorTab(){
+  function avgS(ml,sec){const v=ml.map(m=>STATS[m]?.[sec+'_overall']).filter(v=>v!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;}
+  const[oSvc,oCaf,oGmp]=[avgS(OLD_SHOP,'svc'),avgS(OLD_SHOP,'caf'),avgS(OLD_SHOP,'gmp')];
+  const[nSvc,nCaf,nGmp]=[avgS(NEW_SHOP,'svc'),avgS(NEW_SHOP,'caf'),avgS(NEW_SHOP,'gmp')];
+  const oN=OLD_SHOP.reduce((s,m)=>s+(STATS[m]?.n||0),0),nN=NEW_SHOP.reduce((s,m)=>s+(STATS[m]?.n||0),0);
+  function diff(nv,ov){if(!nv||!ov)return'';const d=(nv-ov).toFixed(1);return`<span class="diff-badge ${d>=0?'diff-up':'diff-dn'}">${d>=0?'+':''}${d}%</span>`;}
+  function card(title,emoji,sv,ca,gm,n,csv,cca,cgm,period){return`<div class="vendor-title">${emoji} ${title}</div><div style="font-size:13px;color:var(--muted);margin-bottom:10px">${period}</div><div class="vs-label">📊 คะแนนเฉลี่ย</div>
+    <div class="metric-row"><span>🏢 บริการ</span><span><span class="metric-val" style="color:#38bdf8">${sv?sv.toFixed(1)+'%':'N/A'}</span> ${diff(sv,csv)}</span></div>
+    <div class="metric-row"><span>🍽️ โรงอาหาร</span><span><span class="metric-val" style="color:#fb923c">${ca?ca.toFixed(1)+'%':'N/A'}</span> ${diff(ca,cca)}</span></div>
+    <div class="metric-row"><span>🌿 GMP</span><span><span class="metric-val" style="color:#34d399">${gm?gm.toFixed(1)+'%':'N/A'}</span> ${diff(gm,cgm)}</span></div>
+    <div class="metric-row"><span>👥 ผู้ประเมิน</span><span class="metric-val" style="color:#a78bfa">${n.toLocaleString()} คน</span></div>`;}
+  document.getElementById('vendorOldCard').innerHTML=card('ร้านค้ารายเก่า','🔴',oSvc,oCaf,oGmp,oN,nSvc,nCaf,nGmp,'มี.ค.–ต.ค. 2568 (8 เดือน)');
+  document.getElementById('vendorNewCard').innerHTML=card('ร้านค้ารายปัจจุบัน','🟢',nSvc,nCaf,nGmp,nN,oSvc,oCaf,oGmp,'ธ.ค. 2568–เม.ย. 2569 (5 เดือน)');
+  const allSubs=new Set();[...OLD_SHOP,...NEW_SHOP].forEach(m=>Object.keys(STATS[m]?.caf||{}).forEach(k=>allSubs.add(k)));
+  const cafSubs=[...allSubs];
+  function avgSub(ml,s){const v=ml.map(m=>STATS[m]?.caf?.[s]).filter(v=>v!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;}
+  makeChart('chartVendorCompare',{type:'bar',data:{labels:cafSubs,datasets:[
+    {label:'ร้านค้ารายเก่า',data:cafSubs.map(s=>avgSub(OLD_SHOP,s)),backgroundColor:'rgba(248,113,113,.75)',borderRadius:4},
+    {label:'ร้านค้ารายปัจจุบัน',data:cafSubs.map(s=>avgSub(NEW_SHOP,s)),backgroundColor:'rgba(52,211,153,.75)',borderRadius:4}
+  ]},options:{responsive:true,interaction:{intersect:false,mode:'index'},
+    plugins:{...dk.plugins,
+      datalabels:{
+        color:'#fff',
+        font:{size:12,weight:'bold'},
+        formatter:v=>v?v.toFixed(1)+'%':'',
+        anchor:'center',
+        align:'center',
+        rotation:-90,
+        clamp:true
+      },
+      annotation:{annotations:{thr:thrLine(75,'เป้า 75%','#fb923c')}}},
+    scales:{...dk.scales,y:{...dk.scales.y,min:0,max:100,ticks:{...dk.scales.y.ticks,callback:v=>v+'%',stepSize:10}}}}
+  });
+  function sumSug(d,ml){const t={};Object.entries(d).forEach(([s,m])=>{let x=0;ml.forEach(k=>{if(m[k])x+=m[k];});if(x>0)t[s]=x;});return t;}
+  const oSug=sumSug(SUGGESTIONS.caf,OLD_SHOP),nSug=sumSug(SUGGESTIONS.caf,NEW_SHOP);
+  const allSK=[...new Set([...Object.keys(oSug),...Object.keys(nSug)])];
+  allSK.sort((a,b)=>((oSug[b]||0)+(nSug[b]||0))-((oSug[a]||0)+(nSug[a]||0)));
+  makeChart('chartVendorComplaints',{type:'bar',data:{labels:allSK,datasets:[
+    {label:'ร้านค้ารายเก่า',data:allSK.map(k=>oSug[k]||0),backgroundColor:'rgba(248,113,113,.8)',borderRadius:5},
+    {label:'ร้านค้ารายปัจจุบัน',data:allSK.map(k=>nSug[k]||0),backgroundColor:'rgba(52,211,153,.8)',borderRadius:5}
+  ]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',interaction:{intersect:false,mode:'index'},
+    plugins:{legend:{labels:{color:'#94a3b8',font:{size:15},padding:20}},tooltip:{backgroundColor:'#1e293b',titleColor:'#e2e8f0',bodyColor:'#94a3b8',borderColor:'#334155',borderWidth:1,titleFont:{size:14},bodyFont:{size:14},padding:12},
+      datalabels:{
+        color:'#fff',
+        font:{weight:'bold',size:13},
+        formatter:v=>v>0?v:'',
+        anchor:'center',
+        align:'center',
+        rotation:0,
+        clamp:true
+      }},
+    scales:{x:{ticks:{color:'#94a3b8',font:{size:13}},grid:{color:'rgba(51,65,85,.5)'},title:{display:true,text:'จำนวนครั้ง',color:'#94a3b8',font:{size:13}}},y:{ticks:{color:'#e2e8f0',font:{size:14}},grid:{color:'rgba(51,65,85,.3)'}}}}
+  });
+}
+
+function switchTab(name){
+  const names=['overview','service','cafeteria','gmp','suggestions','vendor'];
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',names[i]===name));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  setTimeout(()=>{
+    if(name==='overview'){updateOverallChart();updateRespondentChart();}
+    else if(name==='service')updateDetailChart('svc','chartSvc','#38bdf8');
+    else if(name==='cafeteria')updateDetailChart('caf','chartCaf','#fb923c',75);
+    else if(name==='gmp')updateDetailChart('gmp','chartGmp','#34d399');
+    else if(name==='suggestions')updateSuggestionCharts();
+    else if(name==='vendor')updateVendorTab();
+  },50);
+}
+
+const s=document.createElement('script');
+s.src='https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-annotation/3.0.1/chartjs-plugin-annotation.min.js';
+s.onload=()=>{Chart.register(window['chartjs-plugin-annotation']);init();};
+s.onerror=()=>init();
+document.head.appendChild(s);
+</script>
+</body>
+</html>
